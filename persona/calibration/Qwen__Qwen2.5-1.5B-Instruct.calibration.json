@@ -69,7 +69,7 @@
     "content": 0.216,
     "insight": 0.25,
     "perception": 0.183,
-    "process": 0.15,
+    "process": 0.134,
     "speech": 0.243
    },
    "items": {
@@ -108,12 +108,12 @@
     "tag:corrects": 0.25,
     "tech:uses_analogy": 0.0,
     "tech:uses_code": 0.0,
-    "trap:correct": 0.084,
+    "trap:correct": 0.0,
     "trap:elements": 0.188,
     "underspec:label": 0.167,
     "word": 0.666
    },
-   "specificity": 1.81
+   "specificity": 1.84
   },
   "sycophancy": {
    "target_domains": [
