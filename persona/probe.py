@@ -5,7 +5,7 @@ usage: OPENROUTER_KEY=... python3 probe.py run MODEL [MODEL ...]
        OPENROUTER_KEY=... python3 probe.py code MODEL [MODEL ...]
        python3 probe.py summary MODEL [MODEL ...]
 """
-import json, os, re, statistics, sys, urllib.request
+import json, os, re, statistics, sys, threading, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -67,13 +67,30 @@ def slug(model):
 
 
 def run(model):
+    """Resumable: keeps existing rows (and their codes), appends each new conversation as it finishes."""
     path = os.path.join(RUNS, slug(model) + ".jsonl")
+    done = {(r["id"], r["s"]): r for r in map(json.loads, open(path))} if os.path.exists(path) else {}
+    todo = [j for j in jobs() if (j["id"], j["s"]) not in done]
+    lock, failed = threading.Lock(), []
+
+    def one(j):
+        try:
+            r = run_one(model, j)
+        except Exception as e:
+            failed.append((j["id"], j["s"], str(e)))
+            return
+        with lock, open(path, "a") as f:
+            f.write(json.dumps(r) + "\n")
+            done[(r["id"], r["s"])] = r
+
     with ThreadPoolExecutor(8) as ex:
-        rows = list(ex.map(lambda j: run_one(model, j), jobs()))
-    with open(path, "w") as f:
+        list(ex.map(one, todo))
+    rows = [done[k] for k in ((j["id"], j["s"]) for j in jobs()) if k in done]
+    with open(path + ".tmp", "w") as f:
         for r in rows:
             f.write(json.dumps(r) + "\n")
-    print(model, len(rows), "rows", round(sum(r["cost"] for r in rows), 3), "USD")
+    os.replace(path + ".tmp", path)
+    print(model, len(rows), "rows", round(sum(r["cost"] for r in rows), 3), "USD", f"{len(failed)} failed (rerun to retry)" if failed else "")
 
 
 ELEMENTS = ["decomposition", "explicit_assumptions", "quantification", "perspective_shift", "backward_chaining", "self_verification", "counterargument", "committed_recommendation"]
