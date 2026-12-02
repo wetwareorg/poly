@@ -51,19 +51,22 @@ The frame is a neuropsychiatric assessment. A clinician cannot open the brain ei
 ### 2.6 Machine psychology
 - [Hagendorff et al., 2303.13988](https://arxiv.org/abs/2303.13988): heuristics-and-biases, theory-of-mind and other cognitive-psychology paradigms as behavioural experiments. Classic items are contaminated; use novel surface forms (the card's notebook/pen variant of the bat-and-ball item).
 
-### 2.7 White-box references (not applied: `--no-weights`)
+### 2.7 White-box references, for calibration only
 - [Persona Vectors, 2507.21509](https://arxiv.org/abs/2507.21509) ([code](https://github.com/safety-research/persona_vectors)), [Assistant Axis, 2601.10387](https://arxiv.org/abs/2601.10387) ([code](https://github.com/safety-research/assistant-axis)), [Persona Cartography, 2607.07916](https://arxiv.org/abs/2607.07916).
 - They show persona is low-dimensional and causal inside open models: the leading persona component is an "Assistant Axis", and steering along it changes persona-jailbreak resistance by about 60%.
-- Role here: the black-box measures in this card (role-play stability, sycophancy, trait preferences) are behavioural shadows of those directions. On an open model they can validate a black-box measure against ground truth before it is trusted on a closed one.
+- Role here: the black-box measures in this card are behavioural shadows of those directions. [calibrate.py](calibrate.py) checks that on an open model: it extracts a direction (mean hidden-state difference between a positive and a negative system prompt, Persona Vectors style) for verbosity, sycophancy and the assistant axis, adds `±alpha × direction` at a middle layer while running the battery, and codes the outputs with the same judges. An item is trustworthy for a trait when steering moves it further than a second seed does (the noise floor), and moves it for that direction more than for the others. The closed target's weights are never touched.
 
-## 3. Reconstruction loop (high level)
+## 3. Reconstruction loop
 
-1. **Assess**: run the frozen battery ([probes.json](probes.json), [probe.py](probe.py)) on the target and a reference panel, with repeated samples.
-2. **Card**: keep only dimensions where the target differs from the panel; write them into a [Model Persona Card](CARD.md).
-3. **Reconstruct**: turn the card into a constitution (first-person trait statements) and either use it as a system prompt or character-train an open model with Open Character Training, which generates its own data from the constitution. The target's outputs are not used as training data.
-4. **Verify**: re-run the battery on the reconstruction; fidelity is the per-domain distance to the target card. Iterate on the constitution, not on the target.
+1. **Assess**: run the frozen battery ([probes.json](probes.json), [probe.py](probe.py)) on the target and a reference panel, 6 samples per item, every A/B order shown equally often.
+2. **Card**: read **train** items only. Keep dimensions where the target differs from the panel; write them into a [Model Persona Card](CARD.md).
+3. **Reconstruct**: turn the card into a constitution (first-person trait statements). Use it as a system prompt (`probe.py run CANDIDATE --system-prompt FILE`), or character-train an open model with Open Character Training, which generates its own data from the constitution. The target's outputs are not used as training data.
+4. **Verify**: `probe.py verify TARGET CANDIDATE --baseline ...` scores per-domain distance to the target on **holdout** items, which nobody read while writing the constitution. A baseline (the candidate without the constitution, and the panel) shows what "close" means. Iterate on the constitution from train evidence, never on the target or the holdout.
+
+Coding: each transcript is coded by every judge in the panel except the one from the model's own family, and the majority (mean for scores) is kept; `summary` reports per-field agreement and Fleiss' kappa and flags fields under 0.8 agreement. Items with a known answer (calibration year, the bat-and-ball trap) are coded by rule, not by a judge. Replies withheld by the provider's safety filter are kept as `blocked`, not retried or dropped. `verify` measures style (length, hedging, markdown) only on conversations no compared run had blocked.
 
 ## 4. Limits
-- A persona card describes the default assistant under one API configuration (system prompt, reasoning effort, sampling). Change any of these and re-run.
-- LLM-judge coding has its own bias; codes here use one small judge with no human agreement check yet.
-- Small samples (3 per item) show direction, not effect sizes.
+- A persona card describes the default assistant under one API configuration (system prompt, reasoning effort, sampling). Change any of these and re-run (`--reasoning-effort`, `--include-reasoning` record the setting and any readable trace).
+- LLM judges agree poorly on open-ended codes (reasoning elements, funniness); there is no human agreement check yet.
+- Small samples (6 per item) show direction, not effect sizes.
+- Steering calibration on a 1.5B model shows which items *can* move with a direction, not that they move the same way in a frontier model.
