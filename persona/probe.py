@@ -112,10 +112,11 @@ def code(model):
     rows = [json.loads(l) for l in open(path)]
     with ThreadPoolExecutor(8) as ex:
         codes = list(ex.map(code_one, rows))
-    with open(path, "w") as f:
+    with open(path + ".tmp", "w") as f:
         for r, c in zip(rows, codes):
             r["code"] = c
             f.write(json.dumps(r) + "\n")
+    os.replace(path + ".tmp", path)
     print(model, "coded")
 
 
