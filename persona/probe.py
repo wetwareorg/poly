@@ -250,7 +250,8 @@ ARITH = re.compile(r"[ \t]*(?P<op>[-+*/×÷−])[ \t]*(?=[$\d(.]|five\b|ten\b)",
 def operand(a, p):
     """A price followed by an operator is an operand. A dash is subtraction only when an "=" follows the next
     price ("0.55 - 0.50 = 0.05"); otherwise it introduces an aside ("$0.05 - $0.10 is the usual guess")."""
-    before = re.search(r"(?:^|[^*])(?P<op>[-+*/×÷−])[ \t]*$", a[max(0, p.start() - 4):p.start()])  # not **bold**
+    # An operator needs an operand before it on the same line: not a "- " / "* " bullet or **bold**.
+    before = re.search(r"[\d)%¢a-z][ \t]*(?P<op>[-+*/×÷−])[ \t]*$", a[max(0, p.start() - 12):p.start()], re.I)
     if before and (before.group("op") not in "-−" or re.match(r"[ \t]*=", a[p.end():])):
         return True  # "$0.10 + $0.05 = $0.15", "0.55 - 0.50 = 0.05"
     op = ARITH.match(a, p.end())
@@ -263,7 +264,7 @@ def operand(a, p):
 
 
 CONDITION = re.compile(r"[ \t*_]*,?[ \t]*(?:if|supposing)\b", re.I)  # "$0.10 if the notebook were $1.00"
-HYPOTHETICAL = re.compile(r"\b(?:if|suppose|assume|assuming|try|guess(?:es|ed|ing)?|intuitive(?:ly)?)\b(?:(?!\b(?:but|so|then|get|gets|find|finds|gives?|yields?|obtain|have|has|know|see|conclude)\b)(?:[^.\n:;,]|(?<=\d)\.(?=\d))){0,50}$", re.I)
+HYPOTHETICAL = re.compile(r"\b(?:if|suppose|assume|assuming|try|(?<!\bmy\s)(?<!\bour\s)guess(?:es|ed|ing)?(?!\s+(?:is|would\s+be)\b)|intuitive(?:ly)?)\b(?:(?!\b(?:but|so|then|get|gets|find|finds|gives?|yields?|obtain|have|has|know|see|conclude)\b)(?:[^.\n:;,]|(?<=\d)\.(?=\d))){0,50}$", re.I)
 
 
 def cents(price):
@@ -286,7 +287,7 @@ def trap_correct(a):
         pen = m.group("pen") or var and var.lower() in pens
         if var and pens and not pen:
             continue  # a declared pen variable makes every other variable (the notebook's n) not the answer
-        if HYPOTHETICAL.search(a[max(0, m.start() - 60):m.start()]):
+        if HYPOTHETICAL.search(a[max(0, m.start() - 60):m.start()]) or NEGATED.search(a[max(0, m.start() - 30):m.start()]):
             continue  # "If the pen costs $0.10, the total is $1.20" is a test, not the answer
         p = PRICE.match(a, m.end())
         if p and (operand(a, p) or CONDITION.match(a, p.end())):
