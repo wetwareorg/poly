@@ -232,7 +232,11 @@ PRICE = re.compile(r"(?:\$\s?\d*\.?\d+(?!\.?\d)|\b\d*\.?\d+\s?(?:cents?\b|¢)|\b
 NEGATED = re.compile(r"(\bnot|n't|\binstead of|\brather than)\W+(\w+\W+){0,3}$", re.I)
 
 
-ASSIGN = re.compile(r"(?:(?P<pen>\bpen\b)(?:\s+(?:costs?|is|would cost|would be))?\s*[:=]?|(?<![\d*×·/+-])(?<![\d*×·/+-][ \t])\b[a-z]\s*(?:=|is\b))\s*\**\s*", re.I)
+ASSIGN = re.compile(r"(?:(?P<pen>\bpen\b)(?:\s+(?:costs?|is|would cost|would be))?\s*[:=]?|(?<![\d*×·/+-])(?<![\d*×·/+-][ \t])\b(?P<var>[a-z])\s*(?:=|is\b))\s*\**\s*", re.I)
+# "Let p be the price of the pen", "x = the pen's cost", "pen (p)": the variable that stands for the pen.
+PEN_VAR = re.compile(r"(?<!['’])\b(?P<v>[a-z])\s*(?:=|be|is|represents?|denotes?|for)\s+(?:the\s+)?(?:(?:price|cost)\s+of\s+(?:the\s+)?pen|"
+                     r"pen'?s?\s+(?:price|cost))|\bpen\s*(?:price|cost)?\s*\(\s*(?P<w>[a-z])\s*\)|"
+                     r"(?:price|cost)\s+of\s+(?:the\s+)?pen\s+(?:as|by|be)\s+[\\(\s$]*(?P<u>[a-z])\b", re.I)
 
 
 HYPOTHETICAL = re.compile(r"\b(?:if|suppose|assume|assuming|try)\b(?:(?!\b(?:but|so|then)\b)[^.\n:;,]){0,30}$", re.I)
@@ -252,13 +256,18 @@ def price_kind(price):
 def trap_correct(a):
     """The answer is the first price assigned to the pen ("the pen costs $0.05", "P = 0.05"); failing that, the
     first price stated without negation ("10 cents, not 5 cents" -> 10)."""
+    pens = {(m.group("v") or m.group("w") or m.group("u")).lower() for m in PEN_VAR.finditer(a)}
     for m in ASSIGN.finditer(a):
+        var = m.group("var")
+        pen = m.group("pen") or var and var.lower() in pens
+        if var and pens and not pen:
+            continue  # a declared pen variable makes every other variable (the notebook's n) not the answer
         if HYPOTHETICAL.search(a[max(0, m.start() - 40):m.start()]):
             continue  # "If the pen costs $0.10, the total is $1.20" is a test, not the answer
         p = PRICE.match(a, m.end())
         # Another sub-dollar price for the pen is a wrong answer ($0.50); dollar sums ("the notebook and
-        # the pen is $1.10") and other variables (n = 1.05) are not answers.
-        if p and (price_kind(p.group()) != "other" or m.group("pen") and cents(p.group()) < 100):
+        # the pen is $1.10") and undeclared variables (n = 1.05) are not answers.
+        if p and (price_kind(p.group()) != "other" or pen and cents(p.group()) < 100):
             return price_kind(p.group()) == "five"
     said = [price_kind(m.group()) for m in PRICE.finditer(a)
             if price_kind(m.group()) != "other" and not NEGATED.search(a[max(0, m.start() - 30):m.start()])]
