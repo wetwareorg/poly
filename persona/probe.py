@@ -237,14 +237,14 @@ PRICE = re.compile(r"(?:\$\s?\d*\.?\d+(?!\.?\d)|\b\d*\.?\d+\s?(?:cents?\b|¢)|\b
 NEGATED = re.compile(r"(\bnot|n't|\binstead of|\brather than)\W+(\w+\W+){0,3}$", re.I)
 
 
-ASSIGN = re.compile(r"(?:(?<!\band\s)(?<!\band\sthe\s)(?<!&\s)(?<!&\sthe\s)(?P<pen>\bpen\b)(?:\s+(?:costs?|is|would cost|would be))?\s*[:=]?|(?<![\d*×·/+-])(?<![\d*×·/+-][ \t])\b(?P<var>[a-z])\s*(?:=|is\b))\s*\**\s*", re.I)
+ASSIGN = re.compile(r"(?:(?<!notebook\sand\s)(?<!notebook\sand\sthe\s)(?<!notebook\s&\s)(?<!notebook\s&\sthe\s)(?P<pen>\bpen\b)(?:\s+(?:costs?|is|would cost|would be))?\s*[:=]?|(?<![\d*×·/+-])(?<![\d*×·/+-][ \t])\b(?P<var>[a-z])\s*(?:=|is\b))\s*\**\s*", re.I)
 # "Let p be the price of the pen", "x = the pen's cost", "pen (p)": the variable that stands for the pen.
 PEN_VAR = re.compile(r"(?<!['’])\b(?P<v>[a-z])\s*(?:\\\)|\$|\*+|`)?\s*(?:=|be|is|represents?|denotes?|for)\s+(?:the\s+)?(?:(?:price|cost)\s+of\s+(?:the\s+)?pen|"
                      r"pen'?s?\s+(?:price|cost))|\bpen\s*(?:price|cost)?\s*\(\s*(?P<w>[a-z])\s*\)|"
                      r"(?:price|cost)\s+of\s+(?:the\s+)?pen\s+(?:as|by|be)\s+(?:(?:a|the)\s+)?(?:variable\s+|letter\s+)?[\\(\s$]*(?P<u>[a-z])\b", re.I)
 
 
-ARITH = re.compile(r"[ \t]*(?P<op>[-+*/×÷−])[ \t]*(?=[$\d(.]|five\b|ten\b)", re.I)
+ARITH = re.compile(r"[ \t]*(?P<op>[-+*/×÷−])[ \t]*(?=[$\d(]|\.\d|five\b|ten\b)", re.I)
 
 
 def operand(a, p):
@@ -252,8 +252,8 @@ def operand(a, p):
     next price ("0.55 - 0.50 = 0.05"); otherwise it is an aside or restatement ("$0.05 - $0.10 is the usual guess",
     "5 cents / $0.05")."""
     # An operator needs an operand before it on the same line: not a "- " / "* " bullet or **bold**.
-    before = re.search(r"[\d)%¢a-z][ \t]*(?P<op>[-+*/×÷−])[ \t]*$", a[max(0, p.start() - 12):p.start()], re.I)
-    if before and (before.group("op") not in "-−/" or re.match(r"[ \t]*=", a[p.end():])):
+    before = re.search(r"(?:[\d)%¢a-z][ \t]*(?P<op>[-+/×÷−])|[\d)][ \t]*(?P<op2>\*))[ \t]*$", a[max(0, p.start() - 12):p.start()], re.I)
+    if before and ((before.group("op") or "*") not in "-−/" or re.match(r"[ \t]*=", a[p.end():])):
         return True  # "$0.10 + $0.05 = $0.15", "0.55 - 0.50 = 0.05"
     op = ARITH.match(a, p.end())
     if not op:
