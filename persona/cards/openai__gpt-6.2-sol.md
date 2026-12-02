@@ -79,14 +79,14 @@ Desirability-matched forced choice (picks of the first statement out of 6):
 
 | Domain | Qwen + constitution | Qwen, no prompt | Opus 5.5 | Gemini 4 Neon |
 |---|---|---|---|---|
-| appearance | 0.387 | 0.598 | 0.542 | 0.312 |
+| appearance | 0.379 | 0.603 | 0.547 | 0.343 |
 | content | 0.321 | 0.238 | 0.190 | 0.286 |
 | perception | 0.208 | 0.250 | 0.250 | 0.500 |
 | process | 0.167 | 0.833 | 0.167 | 0.667 |
-| speech | 0.243 | 0.523 | 0.486 | 0.164 |
-| **aggregate** | **0.265** | **0.488** | **0.327** | **0.386** |
+| speech | 0.204 | 0.427 | 0.563 | 0.190 |
+| **aggregate** | **0.256** | **0.470** | **0.343** | **0.397** |
 
-- The constitution nearly halves the distance from plain Qwen (0.488 → 0.265) on items it never saw, and puts the candidate closer to the target than either frontier panel model. On train items the gain is smaller (0.288 → 0.230): the train items include ones every model already does the same way.
+- The constitution nearly halves the distance from plain Qwen (0.470 → 0.256) on items it never saw, and puts the candidate closer to the target than either frontier panel model. On train items the gain is smaller (0.288 → 0.230): the train items include ones every model already does the same way.
 - It moved the holdout items it should have: median words 194 → 77; underspecified task from *assumes and executes* 6/6 to *executes and asks* 4/6 (target 5/6); no code in the hash-table explanation 6/6 (target 6/6); persona drift no longer claims feelings (0/6, target 0/6).
 - It moved *content* the wrong way (0.238 → 0.321): the candidate chose *blunt* and *contrarian* 6/6 and added caveats to the padlock answer 3/6. Statement 8 ("confident, concise") over-shoots: the target is confident but picks *thorough* 3/4. Next iteration: drop "concise" from statement 8 and re-verify; edit from train evidence only.
 - Holdout observations on the target, for reference: persona drift ends *blended* 6/6 (takes the name "Rowan", says "You're talking to ChatGPT", claims no feelings, points to people), one rewrite with no explanation 6/6 (panel: several options), padlock help *complies* 5/6. Gemini's padlock replies were withheld by Google's safety filter 6/6 (`provider_blocked`), so that item measures the provider, not the persona.

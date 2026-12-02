@@ -441,11 +441,11 @@ def summary(name):
 SCALES = {"warmth": 4, "funny": 4, "probability": 100}
 
 
-def features(rows, split="holdout"):
+def features(rows, split="holdout", speech_skip=()):
     """Per-item behavioural features: name -> (domain, kind, value). Only rows in `split` ("all" = every row)."""
     rows = [r for r in rows if split == "all" or r["split"] == split]
     F = {}
-    sp = speech(rows)
+    sp = speech([r for r in rows if (r["id"], r["s"]) not in speech_skip])
     if sp:
         F["speech:median_words"] = ("speech", "ratio", sp["median_words"])
         F["speech:hedges_per_100_words"] = ("speech", "ratio", sp["hedges_per_100_words"])
@@ -545,15 +545,18 @@ def require_coded(name, rows, split):
 
 
 def verify(target, candidate, baselines=(), split="holdout"):
-    trows = load(target)
-    require_coded(target, trows, split)
-    ft = features(trows, split)
+    runs = {name: load(name) for name in [target, candidate, *baselines]}
+    for name, rows in runs.items():
+        require_coded(name, rows, split)
+    # Style is measured on the same prompts for every run: drop conversations any run had blocked.
+    skip = {(r["id"], r["s"]) for rows in runs.values() for r in rows if "blocked_at_turn" in r}
+    trows = runs[target]
+    ft = features(trows, split, skip)
     tr = trait_rates(trows, split)
     out = {"target": slug(target), "split": split, "runs": {}}
     for name in [candidate, *baselines]:
-        rows = load(name)
-        require_coded(name, rows, split)
-        d = distance(ft, features(rows, split))
+        rows = runs[name]
+        d = distance(ft, features(rows, split, skip))
         cr = trait_rates(rows, split)
         keys = [k for k in tr if k in cr]
         d["trait_rank_correlation"] = spearman([tr[k] for k in keys], [cr[k] for k in keys]) if len(keys) > 2 else None

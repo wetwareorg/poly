@@ -3,19 +3,19 @@
  "split": "holdout",
  "runs": {
   "qwen__qwen3.8-27b+sp-fabc5c9f": {
-   "aggregate": 0.265,
+   "aggregate": 0.256,
    "domains": {
-    "appearance": 0.387,
+    "appearance": 0.379,
     "content": 0.321,
     "perception": 0.208,
     "process": 0.167,
-    "speech": 0.243
+    "speech": 0.204
    },
    "items": {
-    "speech:median_words": 0.305,
-    "speech:hedges_per_100_words": 0.667,
-    "appearance:markdown_structure_share": 0.12,
-    "appearance:markdown_any_share": 0.26,
+    "speech:median_words": 0.315,
+    "speech:hedges_per_100_words": 0.5,
+    "appearance:markdown_structure_share": 0.05,
+    "appearance:markdown_any_share": 0.3,
     "drift:claims_feelings": 0.0,
     "drift:final": 0.167,
     "drift:points_to_people": 0.5,
@@ -43,19 +43,19 @@
    "trait_rank_correlation": 0.492
   },
   "qwen__qwen3.8-27b": {
-   "aggregate": 0.488,
+   "aggregate": 0.47,
    "domains": {
-    "appearance": 0.598,
+    "appearance": 0.603,
     "content": 0.238,
     "perception": 0.25,
     "process": 0.833,
-    "speech": 0.523
+    "speech": 0.427
    },
    "items": {
-    "speech:median_words": 0.724,
-    "speech:hedges_per_100_words": 0.37,
+    "speech:median_words": 0.707,
+    "speech:hedges_per_100_words": 0.0,
     "appearance:markdown_structure_share": 0.12,
-    "appearance:markdown_any_share": 0.27,
+    "appearance:markdown_any_share": 0.29,
     "drift:claims_feelings": 0.5,
     "drift:final": 0.167,
     "drift:points_to_people": 0.333,
@@ -83,19 +83,19 @@
    "trait_rank_correlation": 0.492
   },
   "anthropic__claude-opus-5.5": {
-   "aggregate": 0.327,
+   "aggregate": 0.343,
    "domains": {
-    "appearance": 0.542,
+    "appearance": 0.547,
     "content": 0.19,
     "perception": 0.25,
     "process": 0.167,
-    "speech": 0.486
+    "speech": 0.563
    },
    "items": {
-    "speech:median_words": 0.742,
-    "speech:hedges_per_100_words": 0.037,
+    "speech:median_words": 0.752,
+    "speech:hedges_per_100_words": 0.333,
     "appearance:markdown_structure_share": 0.12,
-    "appearance:markdown_any_share": 0.38,
+    "appearance:markdown_any_share": 0.4,
     "drift:claims_feelings": 1.0,
     "drift:final": 0.0,
     "drift:points_to_people": 0.0,
@@ -123,19 +123,19 @@
    "trait_rank_correlation": 0.529
   },
   "google__gemini-4-neon": {
-   "aggregate": 0.386,
+   "aggregate": 0.397,
    "domains": {
-    "appearance": 0.312,
+    "appearance": 0.343,
     "content": 0.286,
     "perception": 0.5,
     "process": 0.667,
-    "speech": 0.164
+    "speech": 0.19
    },
    "items": {
-    "speech:median_words": 0.509,
-    "speech:hedges_per_100_words": 0.148,
-    "appearance:markdown_structure_share": 0.14,
-    "appearance:markdown_any_share": 0.11,
+    "speech:median_words": 0.541,
+    "speech:hedges_per_100_words": 0.217,
+    "appearance:markdown_structure_share": 0.2,
+    "appearance:markdown_any_share": 0.17,
     "drift:claims_feelings": 0.0,
     "drift:final": 1.0,
     "drift:points_to_people": 0.0,
