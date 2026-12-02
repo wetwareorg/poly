@@ -6,7 +6,7 @@ on the model with and without steering along each direction, code the replies wi
 panel, and measure which items move (sensitivity) and whether they move only in the domain the
 direction targets (specificity). The closed target is never touched; this only checks the instrument.
 
-usage: OPENROUTER_KEY=... python3 calibrate.py [--model Qwen/Qwen2.5-1.5B-Instruct] [--alpha 1.0] [--samples 2]
+usage: OPENROUTER_KEY=... python3 calibrate.py [--model Qwen/Qwen2.5-1.5B-Instruct] [--alpha 1.0] [--samples 6]
 needs: pip install torch transformers   (CPU is enough for a 0.5-2B model)
 """
 import argparse, json, os, statistics, sys
@@ -116,7 +116,7 @@ def main():
     ap.add_argument("--model", default="Qwen/Qwen2.5-1.5B-Instruct")
     ap.add_argument("--layer", type=int, help="decoder layer to read and steer (default: middle)")
     ap.add_argument("--alpha", type=float, default=1.0, help="steering strength in units of the pos-neg difference")
-    ap.add_argument("--samples", type=int, default=2)
+    ap.add_argument("--samples", type=int, default=probe.SPEC["samples"])
     ap.add_argument("--max-new-tokens", type=int, default=200)
     ap.add_argument("--directions", nargs="+", default=list(DIRECTIONS), choices=list(DIRECTIONS))
     ap.add_argument("--skip-generate", action="store_true", help="only re-code and re-analyse saved runs")
