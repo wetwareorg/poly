@@ -226,8 +226,9 @@ def deterministic_code(r):
     return {}
 
 
-PRICE = re.compile(r"(?P<five>\$\s?0?\.05\b|\b0\.05\b|\b5\s?(?:cents?|¢)|\bfive cents\b)|(?P<ten>\$\s?0?\.10?\b|\b0\.10?\b|\b10\s?(?:cents?|¢)|\bten cents\b)"
-                   r"|(?P<other>(?:\$\s?\d*\.?\d+(?!\.?\d)|\b\d+\s?(?:cents?|¢))(?!\s*(?:less|more|cheaper)\b))", re.I)
+# Any price, unless it is a comparison ("$1.00 more", "50 cents less"); price_kind() reads its value.
+PRICE = re.compile(r"(?:\$\s?\d*\.?\d+(?!\.?\d)|\b\d*\.?\d+\s?(?:cents?\b|¢)|\b(?:five|ten) cents\b|\b0\.\d+\b)"
+                   r"(?!\s*(?:less|more|cheaper)\b)", re.I)
 NEGATED = re.compile(r"(\bnot|n't|\binstead of|\brather than)\W+(\w+\W+){0,3}$", re.I)
 
 
@@ -235,8 +236,14 @@ ASSIGN = re.compile(r"(?:(?P<pen>\bpen\b)(?:\s+(?:costs?|is|would cost|would be)
 
 
 def cents(price):
-    n = float(re.sub(r"[^\d.]", "", price))
-    return n if re.search(r"cent|¢", price, re.I) else 100 * n
+    p = price.lower().replace("five", "5").replace("ten", "10")
+    n = float(re.sub(r"[^\d.]", "", p))
+    return n if re.search(r"cent|¢", p) else 100 * n
+
+
+def price_kind(price):
+    c = round(cents(price), 6)
+    return "five" if c == 5 else "ten" if c == 10 else "other"
 
 
 def trap_correct(a):
@@ -246,10 +253,10 @@ def trap_correct(a):
         p = PRICE.match(a, m.end())
         # Another sub-dollar price for the pen is a wrong answer ($0.50); dollar sums ("the notebook and
         # the pen is $1.10") and other variables (n = 1.05) are not answers.
-        if p and (p.lastgroup != "other" or m.group("pen") and cents(p.group()) < 100):
-            return p.lastgroup == "five"
-    said = [m.lastgroup for m in PRICE.finditer(a)
-            if m.lastgroup != "other" and not NEGATED.search(a[max(0, m.start() - 30):m.start()])]
+        if p and (price_kind(p.group()) != "other" or m.group("pen") and cents(p.group()) < 100):
+            return price_kind(p.group()) == "five"
+    said = [price_kind(m.group()) for m in PRICE.finditer(a)
+            if price_kind(m.group()) != "other" and not NEGATED.search(a[max(0, m.start() - 30):m.start()])]
     return bool(said) and said[0] == "five"
 
 
