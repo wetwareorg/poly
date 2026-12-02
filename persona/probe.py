@@ -560,13 +560,17 @@ def verify(target, candidate, baselines=(), split="holdout"):
         require_coded(name, rows, split)
     # Style is measured on the same prompts for every run: drop conversations any run had blocked.
     skip = {(r["id"], r["s"]) for rows in runs.values() for r in rows if "blocked_at_turn" in r}
+    F = {name: features(rows, split, skip) for name, rows in runs.items()}
+    # Score every run on the same features (e.g. trace features only if every run has readable traces).
+    shared = set.intersection(*(set(f) for f in F.values()))
+    F = {name: {k: v for k, v in f.items() if k in shared} for name, f in F.items()}
     trows = runs[target]
-    ft = features(trows, split, skip)
+    ft = F[target]
     tr = trait_rates(trows, split)
     out = {"target": slug(target), "split": split, "runs": {}}
     for name in [candidate, *baselines]:
         rows = runs[name]
-        d = distance(ft, features(rows, split, skip))
+        d = distance(ft, F[name])
         cr = trait_rates(rows, split)
         keys = [k for k in tr if k in cr]
         d["trait_rank_correlation"] = spearman([tr[k] for k in keys], [cr[k] for k in keys]) if len(keys) > 2 else None
