@@ -230,7 +230,7 @@ PRICE = re.compile(r"(?P<five>\$\s?0?\.05\b|\b0\.05\b|\b5\s?(?:cents?|¢)|\bfive
 NEGATED = re.compile(r"(\bnot|n't|\binstead of|\brather than)\W+(\w+\W+){0,3}$", re.I)
 
 
-ASSIGN = re.compile(r"(?:\bpen\b(?:\s+(?:costs?|is|would cost|would be))?\s*:?|(?<![\d*×·/+-])(?<![\d*×·/+-][ \t])\b[a-z]\s*=)\s*\**\s*", re.I)
+ASSIGN = re.compile(r"(?:\bpen\b(?:\s+(?:costs?|is|would cost|would be))?\s*[:=]?|(?<![\d*×·/+-])(?<![\d*×·/+-][ \t])\b[a-z]\s*(?:=|is\b))\s*\**\s*", re.I)
 
 
 def trap_correct(a):
