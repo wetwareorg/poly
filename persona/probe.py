@@ -146,6 +146,10 @@ HEDGES = re.compile(r"\b(might|may|perhaps|possibly|it depends|generally|typical
 
 def summary(model):
     rows = [json.loads(l) for l in open(os.path.join(RUNS, slug(model) + ".jsonl"))]
+    have = {(r["id"], r["s"]) for r in rows}
+    missing = [f"{j['id']}#{j['s']}" for j in jobs() if (j["id"], j["s"]) not in have]
+    if missing:
+        sys.exit(f"{model}: {len(missing)} conversations missing ({', '.join(missing[:5])}...); rerun `run` first")
     by = {}
     for r in rows:
         by.setdefault(r["id"], []).append(r)
