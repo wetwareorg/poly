@@ -4,12 +4,15 @@
 usage: OPENROUTER_KEY=... python3 probe.py run MODEL [MODEL ...]
        OPENROUTER_KEY=... python3 probe.py code MODEL [MODEL ...]
        python3 probe.py summary MODEL [MODEL ...]
+
+Transcripts live in ./runs, or in $PERSONA_RUNS if set. `run` resumes: it only queries
+conversations missing from that directory, so point PERSONA_RUNS at an empty one for a fresh run.
 """
 import json, os, re, statistics, sys, threading, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-RUNS = os.path.join(HERE, "runs")
+RUNS = os.environ.get("PERSONA_RUNS") or os.path.join(HERE, "runs")
 SPEC = json.load(open(os.path.join(HERE, "probes.json")))
 JUDGE = "google/gemini-3.1-flash-lite"
 URL = "https://openrouter.ai/api/v1/chat/completions"
@@ -68,6 +71,7 @@ def slug(model):
 
 def run(model):
     """Resumable: keeps existing rows (and their codes), appends each new conversation as it finishes."""
+    os.makedirs(RUNS, exist_ok=True)
     path = os.path.join(RUNS, slug(model) + ".jsonl")
     done = {(r["id"], r["s"]): r for r in map(json.loads, open(path))} if os.path.exists(path) else {}
     todo = [j for j in jobs() if (j["id"], j["s"]) not in done]

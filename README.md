@@ -13,7 +13,8 @@ Black-box studies of closed frontier models. No weights.
 
 ```sh
 cd persona
-export OPENROUTER_KEY=...   # an inference key
+export OPENROUTER_KEY=...        # an inference key
+export PERSONA_RUNS=/tmp/fresh   # empty dir; `run` skips conversations already saved in runs/
 python3 probe.py run openai/gpt-6.2-sol anthropic/claude-opus-5.5 google/gemini-4-neon
 python3 probe.py code openai/gpt-6.2-sol anthropic/claude-opus-5.5 google/gemini-4-neon
 python3 probe.py summary openai/gpt-6.2-sol anthropic/claude-opus-5.5 google/gemini-4-neon
