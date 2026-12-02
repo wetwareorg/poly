@@ -228,14 +228,14 @@ def deterministic_code(r):
 
 # Any price, unless it is a comparison ("$1.00 more", "50 cents less"); price_kind() reads its value.
 PRICE = re.compile(r"(?:\$\s?\d*\.?\d+(?!\.?\d)|\b\d*\.?\d+\s?(?:cents?\b|¢)|\b(?:five|ten) cents\b|\b0\.\d+\b)"
-                   r"(?![\s*_]*(?:less|more|cheaper)\b)", re.I)
+                   r"(?![ \t*_]*(?:less|more|cheaper)\b)", re.I)
 NEGATED = re.compile(r"(\bnot|n't|\binstead of|\brather than)\W+(\w+\W+){0,3}$", re.I)
 
 
 ASSIGN = re.compile(r"(?:(?P<pen>\bpen\b)(?:\s+(?:costs?|is|would cost|would be))?\s*[:=]?|(?<![\d*×·/+-])(?<![\d*×·/+-][ \t])\b[a-z]\s*(?:=|is\b))\s*\**\s*", re.I)
 
 
-HYPOTHETICAL = re.compile(r"\b(?:if|suppose|assume|assuming|say|guess|try)\b[^.\n:;]{0,30}$", re.I)
+HYPOTHETICAL = re.compile(r"\b(?:if|suppose|assume|assuming|try)\b(?:(?!\b(?:but|so|then)\b)[^.\n:;,]){0,30}$", re.I)
 
 
 def cents(price):
