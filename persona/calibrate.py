@@ -51,6 +51,7 @@ class Local:
         self.layers[self.layer].register_forward_hook(self._hook)
 
     def _hook(self, module, inp, out):
+        self.seen = out[0] if isinstance(out, tuple) else out  # the layer output the steering vector is added to
         if self.vec is None:
             return out
         if isinstance(out, tuple):
@@ -75,7 +76,8 @@ class Local:
         p = self.tok(self.prompt(msgs), return_tensors="pt")["input_ids"]
         full = self.tok(self.prompt(msgs) + reply, return_tensors="pt")["input_ids"]
         with torch.no_grad():
-            h = self.model(full, output_hidden_states=True).hidden_states[self.layer + 1][0]
+            self.model(full)
+            h = self.seen[0]
         return h[p.shape[1]:].mean(0)
 
     def direction(self, pos, neg, max_new_tokens=96):
