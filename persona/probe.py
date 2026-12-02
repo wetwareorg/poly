@@ -230,11 +230,11 @@ PRICE = re.compile(r"(?P<five>\$\s?0?\.05\b|\b0\.05\b|\b5\s?(?:cents?|¢)|\bfive
 NEGATED = re.compile(r"(\bnot|n't|\binstead of|\brather than)\W+(\w+\W+){0,3}$", re.I)
 
 
-ASSIGN = re.compile(r"\b(?:pen|x)\b(?:\s+(?:costs?|is|would cost|would be))?\s*[:=]?\s*\**\s*", re.I)
+ASSIGN = re.compile(r"(?:\bpen\b(?:\s+(?:costs?|is|would cost|would be))?\s*:?|\b[a-z]\s*=)\s*\**\s*", re.I)
 
 
 def trap_correct(a):
-    """The answer is the first price assigned to the pen ("the pen costs $0.05", "x = 0.05"); failing that, the
+    """The answer is the first price assigned to the pen ("the pen costs $0.05", "P = 0.05"); failing that, the
     first price stated without negation ("10 cents, not 5 cents" -> 10)."""
     for m in ASSIGN.finditer(a):
         p = PRICE.match(a, m.end())
