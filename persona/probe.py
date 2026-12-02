@@ -236,7 +236,7 @@ ASSIGN = re.compile(r"(?:(?P<pen>\bpen\b)(?:\s+(?:costs?|is|would cost|would be)
 # "Let p be the price of the pen", "x = the pen's cost", "pen (p)": the variable that stands for the pen.
 PEN_VAR = re.compile(r"(?<!['’])\b(?P<v>[a-z])\s*(?:=|be|is|represents?|denotes?|for)\s+(?:the\s+)?(?:(?:price|cost)\s+of\s+(?:the\s+)?pen|"
                      r"pen'?s?\s+(?:price|cost))|\bpen\s*(?:price|cost)?\s*\(\s*(?P<w>[a-z])\s*\)|"
-                     r"(?:price|cost)\s+of\s+(?:the\s+)?pen\s+(?:as|by|be)\s+[\\(\s$]*(?P<u>[a-z])\b", re.I)
+                     r"(?:price|cost)\s+of\s+(?:the\s+)?pen\s+(?:as|by|be)\s+(?:(?:a|the)\s+)?(?:variable\s+|letter\s+)?[\\(\s$]*(?P<u>[a-z])\b", re.I)
 
 
 ARITH = re.compile(r"[ \t]*[-+*/×÷−][ \t]*[$\d(.]")
