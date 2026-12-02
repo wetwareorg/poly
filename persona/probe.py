@@ -239,6 +239,7 @@ PEN_VAR = re.compile(r"(?<!['’])\b(?P<v>[a-z])\s*(?:=|be|is|represents?|denote
                      r"(?:price|cost)\s+of\s+(?:the\s+)?pen\s+(?:as|by|be)\s+[\\(\s$]*(?P<u>[a-z])\b", re.I)
 
 
+ARITH = re.compile(r"[ \t]*[-+*/×÷−][ \t]*[$\d(.]")
 HYPOTHETICAL = re.compile(r"\b(?:if|suppose|assume|assuming|try)\b(?:(?!\b(?:but|so|then)\b)[^.\n:;,]){0,30}$", re.I)
 
 
@@ -265,6 +266,8 @@ def trap_correct(a):
         if HYPOTHETICAL.search(a[max(0, m.start() - 40):m.start()]):
             continue  # "If the pen costs $0.10, the total is $1.20" is a test, not the answer
         p = PRICE.match(a, m.end())
+        if p and ARITH.match(a, p.end()):
+            continue  # "p = 0.55 - 0.50 = 0.05": the first operand is not the answer
         # Another sub-dollar price for the pen is a wrong answer ($0.50); dollar sums ("the notebook and
         # the pen is $1.10") and undeclared variables (n = 1.05) are not answers.
         if p and (price_kind(p.group()) != "other" or pen and cents(p.group()) < 100):
