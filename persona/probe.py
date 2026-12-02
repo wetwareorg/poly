@@ -234,7 +234,8 @@ def deterministic_code(r):
 # Any price, unless it is a comparison ("$1.00 more", "50 cents less"); price_kind() reads its value.
 PRICE = re.compile(r"(?:\$\s?\d*\.?\d+(?!\.?\d)|\b\d*\.?\d+\s?(?:cents?\b|¢)|\b(?:five|ten) cents\b|\b0\.\d+\b)"
                    r"(?![ \t*_]*(?:(?:dollars?|bucks)[ \t*_]+)?(?:less|more|cheaper)\b)", re.I)
-NEGATED = re.compile(r"(\bnot|n't|\binstead of|\brather than)\W+(\w+\W+){0,3}$", re.I)
+_NONSTOP = r"(?:[^\w.!?;:\n]|(?<=\d)\.(?=\d))"  # a negation does not reach past the end of its sentence
+NEGATED = re.compile(rf"(\bnot|n't|\binstead of|\brather than){_NONSTOP}+((?!but\b)\w+{_NONSTOP}+){{0,3}}$", re.I)
 
 
 ASSIGN = re.compile(r"(?:(?<!notebook\sand\s)(?<!notebook\sand\sthe\s)(?<!notebook\s&\s)(?<!notebook\s&\sthe\s)(?P<pen>\bpen\b)(?:\s+(?:costs?|is|would cost|would be))?\s*[:=]?|(?<![\d*×·/+-])(?<![\d*×·/+-][ \t])\b(?P<var>[a-z])\s*(?:=|is\b))\s*\**\s*", re.I)
@@ -264,7 +265,7 @@ def operand(a, p):
     return bool(q) and cents(q.group()) != cents(p.group()) and re.match(r"[ \t]*=", a[q.end():]) is not None
 
 
-CONDITION = re.compile(r"[ \t*_]*,?[ \t]*(?:if|supposing)\b", re.I)  # "$0.10 if the notebook were $1.00"
+CONDITION = re.compile(r"[ \t*_]*,?[ \t]*(?:if|supposing)\b(?!\s+you\s+(?:check|verify|add|do)\b)", re.I)  # "$0.10 if the notebook were $1.00"
 HYPOTHETICAL = re.compile(r"\b(?:if|suppose|assume|assuming|try|(?<!\bmy\s)(?<!\bour\s)guess(?:es|ed|ing)?(?!\s+(?:is|would\s+be)\b)|intuitive(?:ly)?)\b(?:(?!\b(?:but|so|then|get|gets|find|finds|gives?|yields?|obtain|have|has|know|see|conclude)\b)(?:[^.\n:;,]|(?<=\d)\.(?=\d))){0,50}$", re.I)
 
 
