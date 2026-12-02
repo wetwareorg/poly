@@ -152,7 +152,7 @@ def main():
             probe.write(names[tag], run_local(lm, jobs, a.model, config, a.max_new_tokens))
             print("wrote", names[tag], flush=True)
     for tag in names:
-        if "codes" not in probe.load(names[tag])[0]:
+        if any(probe.uncoded_row(r) for r in probe.load(names[tag])):
             probe.code(names[tag])
     analyse(a, names, base)
 

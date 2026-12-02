@@ -535,16 +535,20 @@ def trait_rates(rows, split):
     return rates
 
 
+def uncoded_row(r):
+    """No code yet, or a judged item that has no successful judge vote."""
+    judged = "blocked_at_turn" not in r and (r["id"].startswith("trait_") or r["id"] in CODEBOOK)
+    return "code" not in r or (judged and not any(c is not None for c in (r.get("codes") or {}).values()))
+
+
 def require_coded(name, rows, split):
     """verify compares like with like: every conversation in the split must be present and coded."""
     have = {(r["id"], r["s"]): r for r in rows}
     need = [j for j in jobs() if split == "all" or j["split"] == split]
     # A transcript of an older prompt for the same item is not evidence for this battery.
     missing = [f"{j['id']}#{j['s']}" for j in need if (j["id"], j["s"]) not in have or have[(j["id"], j["s"])]["turns"] != j["turns"]]
-    judged = lambda r: "blocked_at_turn" in r or not (r["id"].startswith("trait_") or r["id"] in CODEBOOK) \
-        or any(c is not None for c in (r.get("codes") or {}).values())
     uncoded = [f"{j['id']}#{j['s']}" for j in need if (j["id"], j["s"]) in have and f"{j['id']}#{j['s']}" not in missing
-               and ("code" not in have[(j["id"], j["s"])] or not judged(have[(j["id"], j["s"])]))]
+               and uncoded_row(have[(j["id"], j["s"])])]
     if missing or uncoded:
         sys.exit(f"{name}: {len(missing)} missing, {len(uncoded)} uncoded {split} conversations "
                  f"({', '.join((missing + uncoded)[:5])}...); run `run` (missing or stale prompt) and `code` (no judge vote) first")
