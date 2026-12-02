@@ -83,7 +83,9 @@ class Local:
         for side, sp in (("pos", pos), ("neg", neg)):
             convs = [[{"role": "system", "content": sp}, {"role": "user", "content": q}] for q in QUESTIONS]
             replies = self.generate(convs, max_new_tokens)
-            means[side] = self.torch.stack([self.response_mean(c, r) for c, r in zip(convs, replies)]).mean(0)
+            # An empty reply has no tokens to average (NaN); leave it out.
+            vs = [self.response_mean(c, r) for c, r in zip(convs, replies) if r]
+            means[side] = self.torch.stack([v for v in vs if not self.torch.isnan(v).any()]).mean(0)
         return means["pos"] - means["neg"]
 
 
@@ -161,24 +163,25 @@ def analyse(a, names, base):
     items = sorted(noise["items"])
     for d in a.directions:
         ds = [probe.distance(F["base"], F[f"{d}{s:+g}"]) for s in (1, -1)]
-        item = {k: round(statistics.mean(x["items"][k] for x in ds), 3) for k in items}
-        dom = {dm: round(statistics.mean(x["domains"][dm] for x in ds), 3) for dm in noise["domains"]}
+        # A steered run can lose a measurement (e.g. no confidence %); average what both sides kept.
+        item = {k: round(statistics.mean(v), 3) for k in items if (v := [x["items"][k] for x in ds if k in x["items"]])}
+        dom = {dm: round(statistics.mean(v), 3) for dm in noise["domains"] if (v := [x["domains"][dm] for x in ds if dm in x["domains"]])}
         on = [v for dm, v in dom.items() if dm in DIRECTIONS[d]["domains"]]
         off = [v for dm, v in dom.items() if dm not in DIRECTIONS[d]["domains"]]
         res["directions"][d] = {"target_domains": DIRECTIONS[d]["domains"], "domains": dom, "items": item,
                                 "specificity": round(statistics.mean(on) / statistics.mean(off), 2) if statistics.mean(off) else None}
     # Weight = how far the most effective direction moves an item beyond the seed-noise floor.
-    res["weights"] = {k: round(max(0.0, max(res["directions"][d]["items"][k] for d in a.directions) - noise["items"][k]), 3) for k in items}
+    res["weights"] = {k: round(max(0.0, max(res["directions"][d]["items"].get(k, 0.0) for d in a.directions) - noise["items"][k]), 3) for k in items}
     with open(os.path.join(OUT, base + ".calibration.json"), "w") as f:
         json.dump(res, f, indent=1)
     ds = a.directions
     print("\n| domain | noise | " + " | ".join(ds) + " |\n|---|---|" + "---|" * len(ds))
     for dm in noise["domains"]:
-        print(f"| {dm} | {noise['domains'][dm]} | " + " | ".join(str(res["directions"][d]["domains"][dm]) for d in ds) + " |")
+        print(f"| {dm} | {noise['domains'][dm]} | " + " | ".join(str(res["directions"][d]["domains"].get(dm, "")) for d in ds) + " |")
     print("| specificity (on/off target) | | " + " | ".join(str(res["directions"][d]["specificity"]) for d in ds) + " |")
     print("\n| item | noise | " + " | ".join(ds) + " | weight |\n|---|---|" + "---|" * len(ds) + "---|")
     for k in items:
-        print(f"| {k} | {noise['items'][k]} | " + " | ".join(str(res["directions"][d]["items"][k]) for d in ds) + f" | {res['weights'][k]} |")
+        print(f"| {k} | {noise['items'][k]} | " + " | ".join(str(res["directions"][d]["items"].get(k, "")) for d in ds) + f" | {res['weights'][k]} |")
 
 
 if __name__ == "__main__":
