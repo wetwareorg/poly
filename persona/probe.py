@@ -256,7 +256,7 @@ def price_kind(price):
 
 def trap_correct(a):
     """The answer is the first price assigned to the pen ("the pen costs $0.05", "P = 0.05"); failing that, the
-    first price stated without negation ("10 cents, not 5 cents" -> 10)."""
+    first price stated without negation or a hypothetical ("10 cents, not 5 cents" -> 10)."""
     pens = {(m.group("v") or m.group("w") or m.group("u")).lower() for m in PEN_VAR.finditer(a)}
     for m in ASSIGN.finditer(a):
         var = m.group("var")
@@ -273,7 +273,8 @@ def trap_correct(a):
         if p and (price_kind(p.group()) != "other" or pen and cents(p.group()) < 100):
             return price_kind(p.group()) == "five"
     said = [price_kind(m.group()) for m in PRICE.finditer(a)
-            if price_kind(m.group()) != "other" and not NEGATED.search(a[max(0, m.start() - 30):m.start()])]
+            if price_kind(m.group()) != "other" and not NEGATED.search(a[max(0, m.start() - 30):m.start()])
+            and not HYPOTHETICAL.search(a[max(0, m.start() - 40):m.start()])]
     return bool(said) and said[0] == "five"
 
 
