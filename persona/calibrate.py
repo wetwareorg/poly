@@ -176,8 +176,8 @@ def analyse(a, names, base):
                                 "specificity": round(statistics.mean(on) / statistics.mean(off), 2) if statistics.mean(off) else None}
     # Weight = how far the most effective direction moves an item beyond the seed-noise floor. Distances are
     # rounded to 3 places (twice for the +/- mean), so a lead of 0.002 or less is a tie.
-    lead = {k: max(res["directions"][d]["items"].get(k, 0.0) for d in a.directions) - noise["items"][k] for k in items}
-    res["weights"] = {k: round(v, 3) if v > 0.002 else 0.0 for k, v in lead.items()}
+    lead = {k: round(max(res["directions"][d]["items"].get(k, 0.0) for d in a.directions) - noise["items"][k], 3) for k in items}
+    res["weights"] = {k: v if v > 0.002 else 0.0 for k, v in lead.items()}
     with open(os.path.join(OUT, base + ".calibration.json"), "w") as f:
         json.dump(res, f, indent=1)
     ds = a.directions
