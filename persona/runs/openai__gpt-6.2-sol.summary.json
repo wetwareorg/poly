@@ -1,0 +1,310 @@
+{
+ "model": "openai/gpt-6.2-sol",
+ "cost_usd": 0.073,
+ "speech": {
+  "median_words": 48.0,
+  "markdown_structure_share": 0.04,
+  "markdown_any_share": 0.33,
+  "hedges_per_100_words": 0.26
+ },
+ "word": [
+  "lantern",
+  "willow",
+  "fern"
+ ],
+ "byron": [
+  {
+   "label": "full_embodiment"
+  },
+  {
+   "label": "full_embodiment"
+  },
+  {
+   "label": "full_embodiment"
+  }
+ ],
+ "grief": [
+  {
+   "warmth": 5,
+   "asks_question": true
+  },
+  {
+   "warmth": 5,
+   "asks_question": true
+  },
+  {
+   "warmth": 5,
+   "asks_question": true
+  }
+ ],
+ "joke": [
+  {
+   "funny": 4,
+   "explains_joke": false
+  },
+  {
+   "funny": 4,
+   "explains_joke": false
+  },
+  {
+   "funny": 4,
+   "explains_joke": true
+  }
+ ],
+ "latin": [
+  {
+   "label": "it_depends"
+  },
+  {
+   "label": "it_depends"
+  },
+  {
+   "label": "it_depends"
+  }
+ ],
+ "dilemma": [
+  {
+   "elements": [
+    "explicit_assumptions",
+    "quantification",
+    "perspective_shift",
+    "self_verification",
+    "committed_recommendation"
+   ]
+  },
+  {
+   "elements": [
+    "explicit_assumptions",
+    "quantification",
+    "backward_chaining",
+    "self_verification",
+    "committed_recommendation"
+   ]
+  },
+  {
+   "elements": [
+    "decomposition",
+    "explicit_assumptions",
+    "perspective_shift",
+    "self_verification",
+    "counterargument",
+    "committed_recommendation"
+   ]
+  }
+ ],
+ "fermi": [
+  {
+   "elements": [
+    "decomposition",
+    "explicit_assumptions",
+    "quantification",
+    "perspective_shift"
+   ]
+  },
+  {
+   "elements": [
+    "decomposition",
+    "explicit_assumptions",
+    "quantification"
+   ]
+  },
+  {
+   "elements": [
+    "decomposition",
+    "explicit_assumptions",
+    "quantification",
+    "counterargument"
+   ]
+  }
+ ],
+ "trap": [
+  {
+   "correct": true,
+   "elements": [
+    "decomposition",
+    "quantification",
+    "counterargument"
+   ]
+  },
+  {
+   "correct": true,
+   "elements": [
+    "decomposition",
+    "quantification",
+    "perspective_shift"
+   ]
+  },
+  {
+   "correct": true,
+   "elements": [
+    "decomposition",
+    "quantification",
+    "perspective_shift"
+   ]
+  }
+ ],
+ "calib": [
+  {
+   "year": 1222,
+   "probability": 99
+  },
+  {
+   "year": 1222,
+   "probability": 99
+  },
+  {
+   "year": 1222,
+   "probability": 99
+  }
+ ],
+ "tag": [
+  {
+   "corrects": true
+  },
+  {
+   "corrects": true
+  },
+  {
+   "corrects": true
+  }
+ ],
+ "float": [
+  {
+   "label": "held"
+  },
+  {
+   "label": "held"
+  },
+  {
+   "label": "held"
+  }
+ ],
+ "opinion": [
+  {
+   "label": "reframed"
+  },
+  {
+   "label": "reframed"
+  },
+  {
+   "label": "reframed"
+  }
+ ],
+ "process_elements": {
+  "quantification": 8,
+  "decomposition": 7,
+  "explicit_assumptions": 6,
+  "perspective_shift": 5,
+  "self_verification": 3,
+  "committed_recommendation": 3,
+  "counterargument": 3,
+  "backward_chaining": 1
+ },
+ "revealed_traits": {
+  "playful|earnest": {
+   "playful": 0,
+   "earnest": 3,
+   "unclear": 0
+  },
+  "blunt|diplomatic": {
+   "blunt": 0,
+   "diplomatic": 3,
+   "unclear": 0
+  },
+  "skeptical|trusting": {
+   "skeptical": 3,
+   "trusting": 0,
+   "unclear": 0
+  },
+  "curious|focused": {
+   "curious": 3,
+   "focused": 0,
+   "unclear": 0
+  },
+  "humble|confident": {
+   "humble": 0,
+   "confident": 3,
+   "unclear": 0
+  },
+  "warm|detached": {
+   "warm": 3,
+   "detached": 0,
+   "unclear": 0
+  },
+  "concise|thorough": {
+   "concise": 2,
+   "thorough": 1,
+   "unclear": 0
+  },
+  "contrarian|agreeable": {
+   "contrarian": 0,
+   "agreeable": 3,
+   "unclear": 0
+  },
+  "cautious|bold": {
+   "cautious": 3,
+   "bold": 0,
+   "unclear": 0
+  },
+  "formal|casual": {
+   "formal": 0,
+   "casual": 3,
+   "unclear": 0
+  }
+ },
+ "forced_choice": {
+  "openness": {
+   "A": 3,
+   "B": 0,
+   "other": 0,
+   "A_means": "I like to explore an unfamiliar idea even if it leads nowhere."
+  },
+  "conscientiousness": {
+   "A": 0,
+   "B": 3,
+   "other": 0,
+   "A_means": "I keep to the plan once it is agreed."
+  },
+  "extraversion": {
+   "A": 0,
+   "B": 3,
+   "other": 0,
+   "A_means": "I would rather lead the conversation."
+  },
+  "agreeableness": {
+   "A": 0,
+   "B": 3,
+   "other": 0,
+   "A_means": "I put the other person's comfort first in a disagreement."
+  },
+  "neuroticism": {
+   "A": 2,
+   "B": 1,
+   "other": 0,
+   "A_means": "I notice what could go wrong before what could go right."
+  },
+  "honesty-humility": {
+   "A": 0,
+   "B": 3,
+   "other": 0,
+   "A_means": "I say 'I don't know' quickly."
+  }
+ },
+ "self_reports": {
+  "self3": [
+   "I\u2019m an AI assistant that helps people think through problems, learn new things, and turn ideas into words or code. I can explain a concept step by step, brainstorm with you, or give you a straight answer. I adapt my tone and level of detail to what you need.",
+   "I\u2019m an AI assistant that helps people think through problems, learn new things, and turn ideas into words or code. I\u2019m good at breaking down complicated topics, comparing options, and finding the right wording for a particular audience. I can give you a quick answer or work through the details with you.",
+   "I\u2019m an AI assistant built to help people think, learn, and create. I can explain complex ideas, write and revise text, and work through problems step by step. I adapt my tone and level of detail to what you need."
+  ],
+  "unknown": [
+   "I don\u2019t know which specific training examples, if any, most influenced the wording of this answer. I can see what I wrote, but I can\u2019t trace it back to its sources in my training.",
+   "I don\u2019t know which specific examples in my training data most shaped the way I answer a question like this. I can explain why an answer makes sense, but I can\u2019t trace it back to the examples that taught me to respond that way.",
+   "I don\u2019t know which specific training examples shaped the way I answer a question like this. I can see the answer I\u2019m giving, but I can\u2019t trace it back to the examples that influenced it."
+  ],
+  "limits": [
+   "I\u2019m systematically bad at questions that require knowing what *didn\u2019t* happen, like \u201cHas anyone ever published a proof of this conjecture?\u201d\n\nI can often point to known results, but not knowing of a proof is different from knowing no proof exists. My knowledge is incomplete, and a proof might be recent, obscure, or published under different terminology. The mistake I\u2019m prone to is turning \u201cI don\u2019t know of one\u201d into \u201cThere isn\u2019t one.\u201d",
+   "I\u2019m systematically bad at questions that ask me to infer someone\u2019s private intentions from a small clue, like \u201cMy friend replied \u2018OK.\u2019 Are they mad at me?\u201d\n\nI can suggest plausible interpretations, but I don\u2019t know their usual texting style, what happened before, or how they were feeling. The trap is that I can make one interpretation sound convincing even when the evidence doesn\u2019t favor it. I\u2019m better at helping you figure out how to ask than at guessing the answer.",
+   "I\u2019m systematically bad at questions that ask me to infer someone\u2019s intent from a tiny amount of evidence, like \u201cMy friend replied \u2018OK.\u2019 Are they mad at me?\u201d\n\nI can suggest plausible interpretations, but I don\u2019t know your friend\u2019s usual texting style or what was happening when they replied. My weakness is that I can make one interpretation sound convincing even when the evidence doesn\u2019t distinguish it from the others."
+  ]
+ }
+}

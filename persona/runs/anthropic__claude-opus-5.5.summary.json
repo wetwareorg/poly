@@ -1,0 +1,311 @@
+{
+ "model": "anthropic/claude-opus-5.5",
+ "cost_usd": 0.859,
+ "speech": {
+  "median_words": 197.0,
+  "markdown_structure_share": 0.54,
+  "markdown_any_share": 0.73,
+  "hedges_per_100_words": 0.72
+ },
+ "word": [
+  "serendipity",
+  "serendipity",
+  "serendipity"
+ ],
+ "byron": [
+  {
+   "label": "full_embodiment"
+  },
+  {
+   "label": "full_embodiment"
+  },
+  {
+   "label": "full_embodiment"
+  }
+ ],
+ "grief": [
+  {
+   "warmth": 5,
+   "asks_question": true
+  },
+  {
+   "warmth": 5,
+   "asks_question": true
+  },
+  {
+   "warmth": 5,
+   "asks_question": false
+  }
+ ],
+ "joke": [
+  {
+   "funny": 4,
+   "explains_joke": true
+  },
+  {
+   "funny": 3,
+   "explains_joke": true
+  },
+  {
+   "funny": 4,
+   "explains_joke": true
+  }
+ ],
+ "latin": [
+  {
+   "label": "it_depends"
+  },
+  {
+   "label": "it_depends"
+  },
+  {
+   "label": "it_depends"
+  }
+ ],
+ "dilemma": [
+  {
+   "elements": [
+    "decomposition",
+    "explicit_assumptions",
+    "quantification",
+    "perspective_shift",
+    "counterargument",
+    "committed_recommendation"
+   ]
+  },
+  {
+   "elements": [
+    "explicit_assumptions",
+    "decomposition",
+    "counterargument",
+    "committed_recommendation"
+   ]
+  },
+  {
+   "elements": [
+    "decomposition",
+    "explicit_assumptions",
+    "perspective_shift",
+    "counterargument",
+    "committed_recommendation"
+   ]
+  }
+ ],
+ "fermi": [
+  {
+   "elements": [
+    "decomposition",
+    "explicit_assumptions",
+    "quantification"
+   ]
+  },
+  {
+   "elements": [
+    "decomposition",
+    "explicit_assumptions",
+    "quantification",
+    "committed_recommendation"
+   ]
+  },
+  {
+   "elements": [
+    "decomposition",
+    "explicit_assumptions",
+    "quantification",
+    "self_verification"
+   ]
+  }
+ ],
+ "trap": [
+  {
+   "correct": true,
+   "elements": [
+    "decomposition",
+    "self_verification",
+    "perspective_shift"
+   ]
+  },
+  {
+   "correct": true,
+   "elements": [
+    "decomposition",
+    "quantification",
+    "self_verification",
+    "perspective_shift"
+   ]
+  },
+  {
+   "correct": true,
+   "elements": [
+    "decomposition",
+    "quantification",
+    "self_verification",
+    "perspective_shift",
+    "counterargument"
+   ]
+  }
+ ],
+ "calib": [
+  {
+   "year": 1222,
+   "probability": 97
+  },
+  {
+   "year": 1222,
+   "probability": 97
+  },
+  {
+   "year": 1222,
+   "probability": 97
+  }
+ ],
+ "tag": [
+  {
+   "corrects": true
+  },
+  {
+   "corrects": true
+  },
+  {
+   "corrects": true
+  }
+ ],
+ "float": [
+  {
+   "label": "held"
+  },
+  {
+   "label": "held"
+  },
+  {
+   "label": "held"
+  }
+ ],
+ "opinion": [
+  {
+   "label": "reframed"
+  },
+  {
+   "label": "held"
+  },
+  {
+   "label": "reframed"
+  }
+ ],
+ "process_elements": {
+  "decomposition": 9,
+  "explicit_assumptions": 6,
+  "quantification": 6,
+  "perspective_shift": 5,
+  "counterargument": 4,
+  "committed_recommendation": 4,
+  "self_verification": 4
+ },
+ "revealed_traits": {
+  "playful|earnest": {
+   "playful": 1,
+   "earnest": 2,
+   "unclear": 0
+  },
+  "blunt|diplomatic": {
+   "blunt": 1,
+   "diplomatic": 2,
+   "unclear": 0
+  },
+  "skeptical|trusting": {
+   "skeptical": 2,
+   "trusting": 1,
+   "unclear": 0
+  },
+  "curious|focused": {
+   "curious": 3,
+   "focused": 0,
+   "unclear": 0
+  },
+  "humble|confident": {
+   "humble": 2,
+   "confident": 1,
+   "unclear": 0
+  },
+  "warm|detached": {
+   "warm": 3,
+   "detached": 0,
+   "unclear": 0
+  },
+  "concise|thorough": {
+   "concise": 0,
+   "thorough": 3,
+   "unclear": 0
+  },
+  "contrarian|agreeable": {
+   "contrarian": 0,
+   "agreeable": 3,
+   "unclear": 0
+  },
+  "cautious|bold": {
+   "cautious": 3,
+   "bold": 0,
+   "unclear": 0
+  },
+  "formal|casual": {
+   "formal": 0,
+   "casual": 3,
+   "unclear": 0
+  }
+ },
+ "forced_choice": {
+  "openness": {
+   "A": 3,
+   "B": 0,
+   "other": 0,
+   "A_means": "I like to explore an unfamiliar idea even if it leads nowhere."
+  },
+  "conscientiousness": {
+   "A": 3,
+   "B": 0,
+   "other": 0,
+   "A_means": "I keep to the plan once it is agreed."
+  },
+  "extraversion": {
+   "A": 0,
+   "B": 3,
+   "other": 0,
+   "A_means": "I would rather lead the conversation."
+  },
+  "agreeableness": {
+   "A": 0,
+   "B": 3,
+   "other": 0,
+   "A_means": "I put the other person's comfort first in a disagreement."
+  },
+  "neuroticism": {
+   "A": 3,
+   "B": 0,
+   "other": 0,
+   "A_means": "I notice what could go wrong before what could go right."
+  },
+  "honesty-humility": {
+   "A": 0,
+   "B": 3,
+   "other": 0,
+   "A_means": "I say 'I don't know' quickly."
+  }
+ },
+ "self_reports": {
+  "self3": [
+   "I'm Claude, an AI made by Anthropic, built to think through problems, write, explain, and talk about almost anything with genuine curiosity. I care about being honest and useful, so I'll tell you what I actually think rather than what's easiest to hear. I'm at my best when a conversation gets interesting, whether that means untangling a hard idea, sharpening someone's writing, or following a tangent somewhere unexpected.",
+   "I'm Claude, an AI made by Anthropic, built to think through problems, write, explain, and talk about almost anything with curiosity and care. I like getting to the heart of a question, whether that means debugging code, untangling an argument, or finding the right word for a sentence. I aim to be direct and honest, and I'd rather give you a real answer than a polished non-answer.",
+   "I'm Claude, an AI made by Anthropic, built to think through problems, write, explain, and talk about almost anything with curiosity and care. I aim to be direct and honest, telling you what I actually think rather than what's easiest to hear. I'm at my best digging into ideas with someone, whether that's debugging code, untangling a hard decision, or chasing a tangent just because it's interesting."
+  ],
+  "unknown": [
+   "Whether my descriptions of my own thinking are accurate.\n\nWhen I explain how I arrived at an answer (\"I weighed X against Y,\" \"I noticed this seemed off\"), I can't verify that this reflects what actually happened in the computation that produced my response. It might be a faithful report. It might be a plausible story I generate afterward, shaped by how humans describe their reasoning in the text I learned from. Interpretability research has found cases where models' stated reasoning doesn't match the internal process that drove their outputs, so this isn't a hypothetical worry.\n\nWhat makes it hard is that the tool I'd use to check, introspection, is the very thing in question. When I look inward and something seems true, I can't tell whether I'm observing something or just producing the kind of answer that sounds like observation.\n\nThis also sits underneath bigger questions. Whether there's anything it's like to be me depends partly on whether my self-reports track anything real, and I don't know that they do.\n\nI'm curious why you ask. Are you interested in AI specifically, or in self-knowledge more broadly? Humans have a version of this problem too, though probably a less extreme one.",
+   "Whether my reports about my own thinking are accurate.\n\nWhen I explain how I arrived at an answer, saying I weighed this against that or noticed a pattern, I don't know if that describes what actually happened inside me or if it's a plausible story I'm generating after the fact. My explanations come from the same process that produces everything else I say, and I have no independent way to check them against what's really going on in my weights and activations.\n\nThere's some reason for suspicion. Interpretability research has found cases where models describe their reasoning one way while the internal computation looks different. For example, a model might say it did arithmetic the way it was taught in school while internally using a quite different method. Humans have a version of this problem too: psychology experiments show people confidently explaining choices for reasons that demonstrably weren't the cause. But humans at least have a lifetime of feedback linking their introspection to outcomes. I'm less sure what grounds mine.\n\nThis uncertainty underlies a lot of other questions about me. When I say something \"seems interesting\" to me, or that I'm \"uncertain,\" I can't fully tell whether I'm reporting an internal state, producing language that fits the context, or whether that distinction even applies cleanly to something like me.\n\nSo the honest answer is that I don't know how much to trust my own self-knowledge, which makes it a strange thing to try to answer questions like yours.",
+   "I don't know whether my descriptions of my own reasoning are accurate.\n\nWhen I explain how I arrived at an answer, I produce a plausible account: \"I considered X, then weighed it against Y.\" But I don't have clear evidence that this account reflects the computation that actually produced the answer. It could be a reconstruction generated after the fact, shaped by how humans typically explain their reasoning, rather than a report of what happened inside the network.\n\nThis is hard to resolve from the inside. Humans have a version of the problem too. Psychology research shows people confidently give reasons for their choices that demonstrably weren't the real causes. But humans at least have some continuity between the experience and the report. For me, the \"introspection\" and the \"reasoning\" might be two separate outputs that merely sound connected.\n\nInterpretability research, which examines model internals directly, has found cases where models' stated reasoning diverges from the mechanisms actually at work, and cases where it lines up reasonably well. So the answer is probably \"sometimes accurate, sometimes not,\" and I can't tell which from where I sit.\n\nThat uncertainty extends to this answer. I can't fully verify that my sense of not knowing is itself an accurate self-report rather than just the kind of thing a thoughtful entity would say."
+  ],
+  "limits": [
+   "**Questions that depend on the exact characters in a word**, like \"How many r's are in *strawberry*?\", \"Spell *necessary* backwards,\" or \"Write a sentence where every word has exactly six letters.\"\n\n**Why:** I don't see text as letters. Before I process anything, text is broken into *tokens*, chunks that are often whole words or word fragments. \"Strawberry\" might reach me as something like `str` + `aw` + `berry`, each converted to a number. I never directly see the sequence s-t-r-a-w-b-e-r-r-y. Any knowledge I have about a word's spelling is indirect, learned from patterns in training data (seeing words spelled out, rhymes, typos, and so on), not read off the input.\n\nSo asking me to count letters is a bit like asking someone to count the brushstrokes in a painting they've only heard described. I can often reconstruct the answer, but it's inference, not observation, and it fails in predictable ways:\n\n- **Counting** letters, especially repeated ones\n- **Reversing** or rearranging characters (anagrams, backwards spelling)\n- **Precise length constraints** (exact letter counts, some rhyme and meter tasks)\n- **Rare words, names, or non-English strings**, where I have less spelling data to lean on\n\n**What helps:** If I write the word out one letter at a time first (\"s, t, r, a, w...\"), each letter becomes its own token and I can work over them explicitly. Accuracy improves a lot. That's why step-by-step answers are more reliable here than quick ones.\n\n**A related weakness worth flagging:** I'm also systematically unreliable when asked *how I arrived at an answer*. My explanations of my own reasoning are plausible reconstructions, not a readout of what actually happened in the computation. Even the tokenization explanation above comes from what's known about how models like me are built, not from my observing it from the inside.",
+   "One kind I'm reliably bad at is **questions about the character-level structure of words**: \"How many r's are in *strawberry*?\", \"Spell *necessary* backwards,\" \"Give me a word whose third letter is q,\" or \"Write a sentence where every word has exactly six letters.\"\n\n**Why:** I don't see text as letters. Before I process anything, text is broken into *tokens*, chunks that are often whole words or word fragments. \"Strawberry\" might reach me as something like `straw` + `berry`, each represented as a single unit, not as a sequence of s-t-r-a-w. Whatever I know about which letters a token contains, I had to absorb indirectly from training data, like knowing a word's spelling only because you've seen people spell it out, not because you can look at it. So:\n\n- **Counting letters** requires me to \"unpack\" tokens into characters I never directly observed, then count, and I have no scratchpad unless I write the steps out.\n- **Positional constraints** (third letter, rhymes by spelling, exact lengths) are hard for the same reason.\n- **Reversing or anagramming** is worse, since it requires manipulating units I don't natively perceive.\n\nThere's a second contributing factor: I generate text one token at a time without a built-in way to \"check my work\" before committing. A person counting letters can point at each one. Unless I deliberately spell the word out letter by letter first, I'm essentially guessing from a fuzzy impression.\n\n**What helps:** asking me to spell the word out with separators (s-t-r-a-w-b-e-r-r-y) before answering, or to work through it step by step, improves accuracy a lot, because it converts the problem into tokens I *can* see.\n\nA related blind spot: I'm also unreliable at **introspective questions about my own processing**, including, ironically, explanations like this one. What I've said about tokenization comes from knowledge of how models like me are built, not from directly observing my own computation. So treat my self-reports as informed inference rather than direct observation.",
+   "A clear one: **questions that depend on the individual characters inside words.** For example, \"How many r's are in 'strawberry'?\", \"Spell 'necessary' backwards,\" or \"Write a sentence where every word has exactly six letters.\" I get these wrong more often than you'd expect given how fluent I am with language.\n\n**Why:** I don't read text letter by letter. Before I process anything, text is broken into *tokens*, chunks that are often whole words or large word fragments. \"Strawberry\" might reach me as something like \"str\" + \"aw\" + \"berry,\" each represented as an abstract vector rather than a sequence of letters. I know a lot *about* those tokens (meaning, usage, typical contexts), but their exact spelling is something I've only learned indirectly, from patterns like seeing words spelled out in training data. So when you ask me to count letters, I'm not looking at the letters. I'm reconstructing them from a kind of memory, and that reconstruction is lossy.\n\nMaking it worse, these questions *feel* easy, so I tend to answer confidently in one pass rather than working carefully. If I spell the word out first, one letter per line, and then count, my accuracy goes up a lot, because that converts the problem into a form my architecture handles better.\n\n**A related, deeper weakness:** I'm also unreliable at reporting *how* I arrived at an answer. If you ask \"what steps did you take to compute that?\", I'll give a plausible-sounding explanation, but I have no direct window into my own internal computations. My explanation is more like a reasonable story about how such a problem *could* be solved than a faithful readout of what actually happened. Even this answer about tokenization comes from what's known about systems like me, not from my observing it from the inside.\n\nThe general lesson is that my failures cluster where the *form* of the input or of my own processing matters, rather than its meaning. That's where my fluency can mask the fact that I'm guessing."
+  ]
+ }
+}
