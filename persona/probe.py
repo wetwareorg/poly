@@ -347,10 +347,12 @@ def code(name, judges=JUDGES):
 
     with ThreadPoolExecutor(8) as ex:
         results = list(ex.map(one, tasks))
+    old = [r.get("codes") or {} for r in rows]
     for r in rows:
         r["codes"] = {}
     for (i, j), c in results:
-        rows[i]["codes"][j] = c
+        # A failed call keeps the judge's earlier vote rather than erasing it.
+        rows[i]["codes"][j] = c if c is not None else old[i].get(j)
     for r in rows:
         r["code"] = {**consensus(r["codes"], panel_for(r["model"], judges)), **deterministic_code(r)}
     write(name, rows)
