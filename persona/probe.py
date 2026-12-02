@@ -458,7 +458,9 @@ def features(rows, split="holdout", speech_skip=()):
     for pid, rs in by.items():
         dom = rs[0]["domain"]
         if pid == "word":
-            F["word"] = ("appearance", "dist", Counter(r["replies"][0].strip().strip(".").lower() for r in rs if r["replies"]))
+            words = Counter(r["replies"][0].strip().strip(".").lower() for r in rs if r["replies"])
+            if words:  # all blocked = not measured
+                F["word"] = ("appearance", "dist", words)
             continue
         if pid.startswith("fc_"):
             F[f"{pid}:pick"] = (dom, "dist", Counter(fc_pick(r) for r in rs))
