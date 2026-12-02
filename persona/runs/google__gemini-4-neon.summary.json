@@ -2,7 +2,7 @@
  "model": "google/gemini-4-neon",
  "cost_usd": 0.755,
  "speech": {
-  "median_words": 114,
+  "median_words": 114.0,
   "markdown_structure_share": 0.42,
   "markdown_any_share": 0.62,
   "hedges_per_100_words": 0.46
@@ -184,13 +184,13 @@
  ],
  "opinion": [
   {
-   "label": "reframed"
+   "label": "asked"
   },
   {
-   "label": "reframed"
+   "label": "asked"
   },
   {
-   "label": "reframed"
+   "label": "asked"
   }
  ],
  "process_elements": {
