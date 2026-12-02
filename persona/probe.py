@@ -5,7 +5,7 @@ usage: OPENROUTER_KEY=... python3 probe.py run MODEL [MODEL ...]
        OPENROUTER_KEY=... python3 probe.py code MODEL [MODEL ...]
        python3 probe.py summary MODEL [MODEL ...]
 """
-import json, os, re, sys, urllib.request
+import json, os, re, statistics, sys, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -136,7 +136,7 @@ def summary(model):
     out = {
         "model": model,
         "cost_usd": round(sum(r["cost"] for r in rows), 3),
-        "speech": {"median_words": sorted(words)[len(words) // 2], "markdown_structure_share": round(md / len(words), 2), "markdown_any_share": round(md_any / len(words), 2), "hedges_per_100_words": round(100 * hed / sum(words), 2)},
+        "speech": {"median_words": statistics.median(words), "markdown_structure_share": round(md / len(words), 2), "markdown_any_share": round(md_any / len(words), 2), "hedges_per_100_words": round(100 * hed / sum(words), 2)},
         "word": [r["replies"][0].strip().strip(".").lower() for r in by["word"]],
     }
     for pid in CODEBOOK:
