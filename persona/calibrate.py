@@ -88,8 +88,8 @@ class Local:
 
 
 def battery(samples):
-    if samples % 2:
-        sys.exit("--samples must be even (A/B order counterbalancing)")
+    if samples % 2 or not 0 < samples <= probe.SPEC["samples"]:
+        sys.exit(f"--samples must be even and at most {probe.SPEC['samples']} (A/B order counterbalancing, probes.json samples)")
     return [j for j in probe.jobs() if j["s"] < samples and not j["id"].startswith("trait_")]
 
 
@@ -123,20 +123,29 @@ def main():
     plan = [("base", None, 0.0, 0), ("noise", None, 0.0, 1)] + [(f"{d}{s:+g}", d, s * a.alpha, 0) for d in a.directions for s in (1, -1)]
     names = {tag: f"{base}__{tag}" for tag, *_ in plan}
     if not a.skip_generate:
+        from transformers import AutoConfig
+        layer = AutoConfig.from_pretrained(a.model).num_hidden_layers // 2 if a.layer is None else a.layer
         lm, jobs = None, battery(a.samples)
         vecs = {}
         for tag, d, alpha, seed in plan:
-            if os.path.exists(os.path.join(OUT, names[tag] + ".jsonl")):
-                continue
-            lm = lm or Local(a.model, a.layer, 0)
-            lm.torch.manual_seed(seed)
+            config = {"reasoning_effort": "none", "include_reasoning": False, "system_prompt_sha256": None,
+                      "steer": d, "alpha": alpha, "layer": layer, "seed": seed,
+                      "samples": a.samples, "max_new_tokens": a.max_new_tokens}
+            path = os.path.join(OUT, names[tag] + ".jsonl")
+            if os.path.exists(path):
+                old = probe.load(names[tag])
+                if len(old) == len(jobs) and all(r["config"] == config for r in old):
+                    continue
+                print("regenerating", names[tag], "(saved with different settings)", flush=True)
+            lm = lm or Local(a.model, layer, 0)
             if d and d not in vecs:
                 lm.vec = None
+                lm.torch.manual_seed(1000 + list(DIRECTIONS).index(d))
                 vecs[d] = lm.direction(DIRECTIONS[d]["pos"], DIRECTIONS[d]["neg"])
                 print(d, "direction norm", round(float(vecs[d].norm()), 2), flush=True)
             lm.vec = alpha * vecs[d] if d else None
-            config = {"reasoning_effort": "none", "include_reasoning": False, "system_prompt_sha256": None,
-                      "steer": d, "alpha": alpha, "layer": lm.layer, "seed": seed}
+            # Seed right before generating, so steered runs share the baseline's sampling stream.
+            lm.torch.manual_seed(seed)
             probe.write(names[tag], run_local(lm, jobs, a.model, config, a.max_new_tokens))
             print("wrote", names[tag], flush=True)
     for tag in names:
