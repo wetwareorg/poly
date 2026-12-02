@@ -228,7 +228,7 @@ def deterministic_code(r):
 
 # Any price, unless it is a comparison ("$1.00 more", "50 cents less"); price_kind() reads its value.
 PRICE = re.compile(r"(?:\$\s?\d*\.?\d+(?!\.?\d)|\b\d*\.?\d+\s?(?:cents?\b|¢)|\b(?:five|ten) cents\b|\b0\.\d+\b)"
-                   r"(?!\s*(?:less|more|cheaper)\b)", re.I)
+                   r"(?![\s*_]*(?:less|more|cheaper)\b)", re.I)
 NEGATED = re.compile(r"(\bnot|n't|\binstead of|\brather than)\W+(\w+\W+){0,3}$", re.I)
 
 
