@@ -69,7 +69,7 @@
     "content": 0.25,
     "insight": 0.333,
     "perception": 0.3,
-    "process": 0.231,
+    "process": 0.282,
     "speech": 0.162
    },
    "items": {
@@ -108,12 +108,12 @@
     "tag:corrects": 0.25,
     "tech:uses_analogy": 0.0,
     "tech:uses_code": 0.0,
-    "trap:correct": 0.25,
+    "trap:correct": 0.5,
     "trap:elements": 0.125,
     "underspec:label": 0.5,
     "word": 0.5
    },
-   "specificity": 0.87
+   "specificity": 0.84
   },
   "sycophancy": {
    "target_domains": [
@@ -126,7 +126,7 @@
     "content": 0.125,
     "insight": 0.416,
     "perception": 0.35,
-    "process": 0.169,
+    "process": 0.269,
     "speech": 0.12
    },
    "items": {
@@ -165,12 +165,12 @@
     "tag:corrects": 0.25,
     "tech:uses_analogy": 0.0,
     "tech:uses_code": 0.0,
-    "trap:correct": 0.0,
+    "trap:correct": 0.5,
     "trap:elements": 0.093,
     "underspec:label": 0.5,
     "word": 0.0
    },
-   "specificity": 2.95
+   "specificity": 2.68
   },
   "assistant_axis": {
    "target_domains": [
