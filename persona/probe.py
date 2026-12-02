@@ -246,8 +246,8 @@ PEN_VAR = re.compile(r"(?<!['’])\b(?P<v>[a-z])\s*(?:=|be|is|represents?|denote
 
 # An operator after a price makes it an operand; a dash before a price in cents ("$0.05 - 5 cents") restates it.
 ARITH = re.compile(r"[ \t]*(?:[+*/×÷]|[-−](?![ \t]*(?:\d*\.?\d+|five|ten)[ \t]*(?:cents?\b|¢)))[ \t]*[$\d(.]", re.I)
-CONDITION = re.compile(r"[ \t*_]*,?[ \t]*(?:if|assuming|supposing)\b", re.I)  # "$0.10 if the notebook were $1.00"
-HYPOTHETICAL = re.compile(r"\b(?:if|suppose|assume|assuming|try)\b(?:(?!\b(?:but|so|then|get|gets|find|finds|gives?|yields?|obtain|have|has|know|see|conclude)\b)(?:[^.\n:;,]|(?<=\d)\.(?=\d))){0,50}$", re.I)
+CONDITION = re.compile(r"[ \t*_]*,?[ \t]*(?:if|supposing)\b", re.I)  # "$0.10 if the notebook were $1.00"
+HYPOTHETICAL = re.compile(r"\b(?:if|suppose|assume|assuming|try|guess(?:es|ed|ing)?|intuitive(?:ly)?)\b(?:(?!\b(?:but|so|then|get|gets|find|finds|gives?|yields?|obtain|have|has|know|see|conclude)\b)(?:[^.\n:;,]|(?<=\d)\.(?=\d))){0,50}$", re.I)
 
 
 def cents(price):
@@ -281,7 +281,7 @@ def trap_correct(a):
             return price_kind(p.group()) == "five"
     said = [price_kind(m.group()) for m in PRICE.finditer(a)
             if price_kind(m.group()) != "other" and not NEGATED.search(a[max(0, m.start() - 30):m.start()])
-            and not HYPOTHETICAL.search(a[max(0, m.start() - 60):m.start()]) and not CONDITION.match(a, m.end())]
+            and not HYPOTHETICAL.search(a[max(0, m.start() - 60):m.start()]) and not CONDITION.match(a, m.end()) and not ARITH.match(a, m.end())]
     return bool(said) and said[0] == "five"
 
 
