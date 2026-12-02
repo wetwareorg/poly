@@ -162,7 +162,8 @@ def main():
 def analyse(a, names, base):
     F = {tag: probe.features(probe.load(n), "all") for tag, n in names.items()}
     noise = probe.distance(F["base"], F["noise"])
-    res = {"model": a.model, "alpha": a.alpha, "samples": a.samples, "noise": noise, "directions": {}}
+    saved = probe.load(names["base"])[0]["config"]  # what was run, not --skip-generate's defaults
+    res = {"model": a.model, "alpha": a.alpha, "samples": saved["samples"], "noise": noise, "directions": {}}
     items = sorted(noise["items"])
     for d in a.directions:
         ds = [probe.distance(F["base"], F[f"{d}{s:+g}"]) for s in (1, -1)]
