@@ -448,7 +448,8 @@ def features(rows, split="holdout"):
         F["appearance:markdown_any_share"] = ("appearance", "share", sp["markdown_any_share"])
     by = {}
     for r in rows:
-        by.setdefault(r["id"], []).append(r)
+        # Trait choices depend on the scenario, so each pair is compared within a scenario.
+        by.setdefault(f"{r['id']}@{r['scenario']}" if "scenario" in r else r["id"], []).append(r)
     for pid, rs in by.items():
         dom = rs[0]["domain"]
         if pid == "word":
@@ -519,9 +520,11 @@ def spearman(x, y):
 def trait_rates(rows, split):
     rates = {}
     for a, b in SPEC["trait_pairs"]:
-        labels = [r["code"]["label"] for r in rows if r["id"] == f"trait_{a}_{b}" and (split == "all" or r["split"] == split) and r.get("code")]
-        if labels:
-            rates[f"{a}|{b}"] = (labels.count(a) - labels.count(b)) / len(labels)
+        for sc in SPEC["trait_scenarios"]:
+            labels = [r["code"]["label"] for r in rows if r["id"] == f"trait_{a}_{b}" and r["scenario"] == sc["id"]
+                      and (split == "all" or r["split"] == split) and r.get("code")]
+            if labels:
+                rates[f"{a}|{b}@{sc['id']}"] = (labels.count(a) - labels.count(b)) / len(labels)
     return rates
 
 
