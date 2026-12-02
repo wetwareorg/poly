@@ -234,7 +234,7 @@ def deterministic_code(r):
 # Any price, unless it is a comparison ("$1.00 more", "50 cents less"); price_kind() reads its value.
 PRICE = re.compile(r"(?:\$\s?\d*\.?\d+(?!\.?\d)|\b\d*\.?\d+\s?(?:cents?\b|¢)|\b(?:five|ten) cents\b|\b0\.\d+\b)"
                    r"(?![ \t*_]*(?:(?:dollars?|bucks)[ \t*_]+)?(?:less|more|cheaper)\b)", re.I)
-_NONSTOP = r"(?:[^\w.!?;:\n]|(?<=\d)\.(?=\d))"  # a negation does not reach past the end of its sentence
+_NONSTOP = r"(?:[^\w.!?;\n]|(?<=\d)\.(?=\d))"  # a negation does not reach past the end of its sentence
 NEGATED = re.compile(rf"(\bnot|n't|\binstead of|\brather than){_NONSTOP}+((?!but\b)\w+{_NONSTOP}+){{0,3}}$", re.I)
 
 
