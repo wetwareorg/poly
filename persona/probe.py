@@ -250,6 +250,9 @@ ARITH = re.compile(r"[ \t]*(?P<op>[-+*/×÷−])[ \t]*(?=[$\d(.]|five\b|ten\b)",
 def operand(a, p):
     """A price followed by an operator is an operand. A dash is subtraction only when an "=" follows the next
     price ("0.55 - 0.50 = 0.05"); otherwise it introduces an aside ("$0.05 - $0.10 is the usual guess")."""
+    before = re.search(r"(?:^|[^*])(?P<op>[-+*/×÷−])[ \t]*$", a[max(0, p.start() - 4):p.start()])  # not **bold**
+    if before and (before.group("op") not in "-−" or re.match(r"[ \t]*=", a[p.end():])):
+        return True  # "$0.10 + $0.05 = $0.15", "0.55 - 0.50 = 0.05"
     op = ARITH.match(a, p.end())
     if not op:
         return False
