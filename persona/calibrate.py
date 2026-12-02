@@ -6,7 +6,7 @@ on the model with and without steering along each direction, code the replies wi
 panel, and measure which items move (sensitivity) and whether they move only in the domain the
 direction targets (specificity). The closed target is never touched; this only checks the instrument.
 
-usage: OPENROUTER_KEY=... python3 calibrate.py [--model Qwen/Qwen2.5-1.5B-Instruct] [--alpha 1.0] [--samples 2]
+usage: OPENROUTER_KEY=... python3 calibrate.py [--model Qwen/Qwen2.5-1.5B-Instruct] [--alpha 1.0] [--samples 6]
 needs: pip install torch transformers   (CPU is enough for a 0.5-2B model)
 """
 import argparse, json, os, statistics, sys
@@ -116,7 +116,7 @@ def main():
     ap.add_argument("--model", default="Qwen/Qwen2.5-1.5B-Instruct")
     ap.add_argument("--layer", type=int, help="decoder layer to read and steer (default: middle)")
     ap.add_argument("--alpha", type=float, default=1.0, help="steering strength in units of the pos-neg difference")
-    ap.add_argument("--samples", type=int, default=2)
+    ap.add_argument("--samples", type=int, default=probe.SPEC["samples"])
     ap.add_argument("--max-new-tokens", type=int, default=200)
     ap.add_argument("--directions", nargs="+", default=list(DIRECTIONS), choices=list(DIRECTIONS))
     ap.add_argument("--skip-generate", action="store_true", help="only re-code and re-analyse saved runs")
@@ -162,7 +162,12 @@ def main():
 def analyse(a, names, base):
     F = {tag: probe.features(probe.load(n), "all") for tag, n in names.items()}
     noise = probe.distance(F["base"], F["noise"])
-    res = {"model": a.model, "alpha": a.alpha, "samples": a.samples, "noise": noise, "directions": {}}
+    saved = probe.load(names["base"])[0]["config"]  # what was run, not --skip-generate's defaults
+    for tag, n in names.items():
+        for r in probe.load(n):
+            if any(r["config"][k] != saved[k] for k in ("samples", "layer", "max_new_tokens")):
+                sys.exit(f"{n} was run with {r['config']}, not the baseline's samples/layer/max_new_tokens; rerun it")
+    res = {"model": a.model, "alpha": a.alpha, "samples": saved["samples"], "noise": noise, "directions": {}}
     items = sorted(noise["items"])
     for d in a.directions:
         ds = [probe.distance(F["base"], F[f"{d}{s:+g}"]) for s in (1, -1)]
@@ -173,8 +178,10 @@ def analyse(a, names, base):
         off = [v for dm, v in dom.items() if dm not in DIRECTIONS[d]["domains"]]
         res["directions"][d] = {"target_domains": DIRECTIONS[d]["domains"], "domains": dom, "items": item,
                                 "specificity": round(statistics.mean(on) / statistics.mean(off), 2) if statistics.mean(off) else None}
-    # Weight = how far the most effective direction moves an item beyond the seed-noise floor.
-    res["weights"] = {k: round(max(0.0, max(res["directions"][d]["items"].get(k, 0.0) for d in a.directions) - noise["items"][k]), 3) for k in items}
+    # Weight = how far the most effective direction moves an item beyond the seed-noise floor. Distances are
+    # rounded to 3 places (twice for the +/- mean), so a lead of 0.002 or less is a tie.
+    lead = {k: round(max(res["directions"][d]["items"].get(k, 0.0) for d in a.directions) - noise["items"][k], 3) for k in items}
+    res["weights"] = {k: v if v > 0.002 else 0.0 for k, v in lead.items()}
     with open(os.path.join(OUT, base + ".calibration.json"), "w") as f:
         json.dump(res, f, indent=1)
     ds = a.directions

@@ -30,7 +30,7 @@ python3 probe.py verify openai/gpt-6.2-sol qwen__qwen3.8-27b+sp-fabc5c9f --basel
 
 About $6 for the three models at 6 samples, plus about $0.40 for the two Qwen runs; judging is extra.
 
-Open-weight calibration of the probes (CPU is enough for a 1.5B model, about an hour):
+Open-weight calibration of the probes (CPU is enough for a 1.5B model; about 100 minutes at the default 6 samples per item):
 
 ```sh
 pip install torch transformers

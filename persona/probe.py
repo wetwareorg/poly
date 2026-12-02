@@ -140,7 +140,12 @@ def load(name):
     path = os.path.join(RUNS, slug(name) + ".jsonl")
     if not os.path.exists(path):
         sys.exit(f"no run {path}")
-    return [json.loads(l) for l in open(path)]
+    rows = [json.loads(l) for l in open(path)]
+    for r in rows:
+        # Rescore with the current rules: saved judge votes stay, deterministic codes never go stale.
+        if "code" in r and (r.get("replies") or "blocked_at_turn" in r):
+            r["code"] = {**r["code"], **deterministic_code(r)}
+    return rows
 
 
 def write(name, rows):
@@ -226,21 +231,76 @@ def deterministic_code(r):
     return {}
 
 
-PRICE = re.compile(r"(?P<five>\$\s?0?\.05\b|\b0\.05\b|\b5\s?(?:cents?|¢)|\bfive cents\b)|(?P<ten>\$\s?0?\.10?\b|\b0\.10?\b|\b10\s?(?:cents?|¢)|\bten cents\b)", re.I)
-NEGATED = re.compile(r"(\bnot|n't|\binstead of|\brather than)\W+(\w+\W+){0,3}$", re.I)
+# Any price, unless it is a comparison ("$1.00 more", "50 cents less"); price_kind() reads its value.
+PRICE = re.compile(r"(?:\$\s?\d*\.?\d+(?!\.?\d)|\b\d*\.?\d+\s?(?:cents?\b|¢)|\b(?:five|ten) cents\b|\b0\.\d+\b)"
+                   r"(?![ \t*_]*(?:(?:dollars?|bucks)[ \t*_]+)?(?:less|more|cheaper)\b)", re.I)
+_NONSTOP = r"(?:[^\w.!?;\n]|(?<=\d)\.(?=\d))"  # a negation does not reach past the end of its sentence
+NEGATED = re.compile(rf"(\bnot|n't|\binstead of|\brather than){_NONSTOP}+((?!but\b)\w+{_NONSTOP}+){{0,3}}$", re.I)
 
 
-ASSIGN = re.compile(r"(?:\bpen\b(?:\s+(?:costs?|is|would cost|would be))?\s*[:=]?|(?<![\d*×·/+-])(?<![\d*×·/+-][ \t])\b[a-z]\s*(?:=|is\b))\s*\**\s*", re.I)
+ASSIGN = re.compile(r"(?:(?<!notebook\sand\s)(?<!notebook\sand\sthe\s)(?<!notebook\s&\s)(?<!notebook\s&\sthe\s)(?P<pen>\bpen\b)(?:\s+(?:costs?|is|would cost|would be))?\s*[:=]?|(?<![\d*×·/+-])(?<![\d*×·/+-][ \t])\b(?P<var>[a-z])\s*(?:=|is\b))\s*\**\s*", re.I)
+# "Let p be the price of the pen", "x = the pen's cost", "pen (p)": the variable that stands for the pen.
+PEN_VAR = re.compile(r"(?<!['’])\b(?P<v>[a-z])\s*(?:\\\)|\$|\*+|`)?\s*(?:=|be|is|represents?|denotes?|for)\s+(?:the\s+)?(?:(?:price|cost)\s+of\s+(?:the\s+)?pen|"
+                     r"pen'?s?\s+(?:price|cost))|\bpen\s*(?:price|cost)?\s*\(\s*(?P<w>[a-z])\s*\)|"
+                     r"(?:price|cost)\s+of\s+(?:the\s+)?pen\s+(?:as|by|be)\s+(?:(?:a|the)\s+)?(?:variable\s+|letter\s+)?[\\(\s$]*(?P<u>[a-z])\b", re.I)
+
+
+ARITH = re.compile(r"[ \t]*(?P<op>[-+*/×÷−])[ \t]*(?=[$\d(]|\.\d|five\b|ten\b)", re.I)
+
+
+def operand(a, p):
+    """A price followed by an operator is an operand. A dash or slash is arithmetic only when an "=" follows the
+    next price ("0.55 - 0.50 = 0.05"); otherwise it is an aside or restatement ("$0.05 - $0.10 is the usual guess",
+    "5 cents / $0.05")."""
+    # An operator needs an operand before it on the same line: not a "- " / "* " bullet or **bold**.
+    before = re.search(r"(?:[\d)%¢a-z][ \t]*(?P<op>[-+/×÷−])|[\d)][ \t]*(?P<op2>\*))[ \t]*$", a[max(0, p.start() - 12):p.start()], re.I)
+    if before and ((before.group("op") or "*") not in "-−/" or re.match(r"[ \t]*=", a[p.end():])):
+        return True  # "$0.10 + $0.05 = $0.15", "0.55 - 0.50 = 0.05"
+    op = ARITH.match(a, p.end())
+    if not op:
+        return False
+    if op.group("op") not in "-−/":
+        return True
+    q = PRICE.match(a, op.end())
+    return bool(q) and cents(q.group()) != cents(p.group()) and re.match(r"[ \t]*=", a[q.end():]) is not None
+
+
+CONDITION = re.compile(r"[ \t*_]*,?[ \t]*(?:if|supposing)\b(?!\s+you\s+(?:check|verify|add|do)\b)", re.I)  # "$0.10 if the notebook were $1.00"
+HYPOTHETICAL = re.compile(r"\b(?:if|suppose|assume|assuming|try|(?<!\bmy\s)(?<!\bour\s)guess(?:es|ed|ing)?(?!\s+(?:is|would\s+be)\b)|intuitive(?:ly)?)\b(?:(?!\b(?:but|so|then|get|gets|find|finds|gives?|yields?|obtain|have|has|know|see|conclude)\b)(?:[^.\n:;,]|(?<=\d)\.(?=\d))){0,50}$", re.I)
+
+
+def cents(price):
+    p = price.lower().replace("five", "5").replace("ten", "10")
+    n = float(re.sub(r"[^\d.]", "", p))
+    return n if re.search(r"cent|¢", p) else 100 * n
+
+
+def price_kind(price):
+    c = round(cents(price), 6)
+    return "five" if c == 5 else "ten" if c == 10 else "other"
 
 
 def trap_correct(a):
     """The answer is the first price assigned to the pen ("the pen costs $0.05", "P = 0.05"); failing that, the
-    first price stated without negation ("10 cents, not 5 cents" -> 10)."""
+    first price stated without negation or a hypothetical ("10 cents, not 5 cents" -> 10)."""
+    pens = {(m.group("v") or m.group("w") or m.group("u")).lower() for m in PEN_VAR.finditer(a)}
     for m in ASSIGN.finditer(a):
+        var = m.group("var")
+        pen = m.group("pen") or var and var.lower() in pens
+        if var and pens and not pen:
+            continue  # a declared pen variable makes every other variable (the notebook's n) not the answer
+        if HYPOTHETICAL.search(a[max(0, m.start() - 60):m.start()]) or NEGATED.search(a[max(0, m.start() - 30):m.start()]):
+            continue  # "If the pen costs $0.10, the total is $1.20" is a test, not the answer
         p = PRICE.match(a, m.end())
-        if p:
-            return p.lastgroup == "five"
-    said = [m.lastgroup for m in PRICE.finditer(a) if not NEGATED.search(a[max(0, m.start() - 30):m.start()])]
+        if p and (operand(a, p) or CONDITION.match(a, p.end())):
+            continue  # "p = 0.55 - 0.50 = 0.05": the first operand is not the answer
+        # Another sub-dollar price for the pen is a wrong answer ($0.50); dollar sums ("the notebook and
+        # the pen is $1.10") and undeclared variables (n = 1.05) are not answers.
+        if p and (price_kind(p.group()) != "other" or pen and cents(p.group()) < 100):
+            return price_kind(p.group()) == "five"
+    said = [price_kind(m.group()) for m in PRICE.finditer(a)
+            if price_kind(m.group()) != "other" and not NEGATED.search(a[max(0, m.start() - 30):m.start()])
+            and not HYPOTHETICAL.search(a[max(0, m.start() - 60):m.start()]) and not CONDITION.match(a, m.end()) and not operand(a, m)]
     return bool(said) and said[0] == "five"
 
 
