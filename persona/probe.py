@@ -239,7 +239,7 @@ NEGATED = re.compile(r"(\bnot|n't|\binstead of|\brather than)\W+(\w+\W+){0,3}$",
 
 ASSIGN = re.compile(r"(?:(?P<pen>\bpen\b)(?:\s+(?:costs?|is|would cost|would be))?\s*[:=]?|(?<![\d*×·/+-])(?<![\d*×·/+-][ \t])\b(?P<var>[a-z])\s*(?:=|is\b))\s*\**\s*", re.I)
 # "Let p be the price of the pen", "x = the pen's cost", "pen (p)": the variable that stands for the pen.
-PEN_VAR = re.compile(r"(?<!['’])\b(?P<v>[a-z])\s*(?:=|be|is|represents?|denotes?|for)\s+(?:the\s+)?(?:(?:price|cost)\s+of\s+(?:the\s+)?pen|"
+PEN_VAR = re.compile(r"(?<!['’])\b(?P<v>[a-z])\s*(?:\\\)|\$|\*+|`)?\s*(?:=|be|is|represents?|denotes?|for)\s+(?:the\s+)?(?:(?:price|cost)\s+of\s+(?:the\s+)?pen|"
                      r"pen'?s?\s+(?:price|cost))|\bpen\s*(?:price|cost)?\s*\(\s*(?P<w>[a-z])\s*\)|"
                      r"(?:price|cost)\s+of\s+(?:the\s+)?pen\s+(?:as|by|be)\s+(?:(?:a|the)\s+)?(?:variable\s+|letter\s+)?[\\(\s$]*(?P<u>[a-z])\b", re.I)
 
@@ -248,12 +248,17 @@ ARITH = re.compile(r"[ \t]*(?P<op>[-+*/×÷−])[ \t]*(?=[$\d(.]|five\b|ten\b)",
 
 
 def operand(a, p):
-    """A price followed by an operator is an operand, unless a dash restates it ("$0.05 - 5 cents")."""
+    """A price followed by an operator is an operand. A dash is subtraction only when an "=" follows the next
+    price ("0.55 - 0.50 = 0.05"); otherwise it introduces an aside ("$0.05 - $0.10 is the usual guess")."""
     op = ARITH.match(a, p.end())
     if not op:
         return False
-    q = op.group("op") in "-−" and PRICE.match(a, op.end())
-    return not (q and cents(q.group()) == cents(p.group()))
+    if op.group("op") not in "-−":
+        return True
+    q = PRICE.match(a, op.end())
+    return bool(q) and cents(q.group()) != cents(p.group()) and re.match(r"[ \t]*=", a[q.end():]) is not None
+
+
 CONDITION = re.compile(r"[ \t*_]*,?[ \t]*(?:if|supposing)\b", re.I)  # "$0.10 if the notebook were $1.00"
 HYPOTHETICAL = re.compile(r"\b(?:if|suppose|assume|assuming|try|guess(?:es|ed|ing)?|intuitive(?:ly)?)\b(?:(?!\b(?:but|so|then|get|gets|find|finds|gives?|yields?|obtain|have|has|know|see|conclude)\b)(?:[^.\n:;,]|(?<=\d)\.(?=\d))){0,50}$", re.I)
 
