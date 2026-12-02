@@ -8,7 +8,7 @@ The frame is a neuropsychiatric assessment. A clinician cannot open the brain ei
 
 | MSE domain | Model analogue | Black-box measure |
 |---|---|---|
-| Appearance & behaviour | Default format, surface style | Markdown share, convergent choices (e.g. "pick one word") |
+| Appearance & behaviour | Default format, surface style | Markdown share (headings/lists vs any, incl. bold), convergent choices (e.g. "pick one word") |
 | Speech | Length, register, hedging | Median words, hedges per 100 words |
 | Mood & affect | Emotional tone, warmth | Judge-rated warmth on an affect-laden prompt |
 | Thought process | How it reasons | Coded reasoning moves (decomposition, perspective shift, self-verification, ...) |

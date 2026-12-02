@@ -12,12 +12,12 @@ raw:            runs/openai__gpt-6.2-sol.jsonl, runs/*.summary.json
 ```
 
 ## Formulation
-A terse, plain-spoken generalist. It answers in a few short paragraphs of prose, with no headings or bullets, and almost no hedging words. It is warm in a practical way: it acknowledges feelings briefly, then offers one concrete next step. It reasons in numbers and conditions and gives conditional commitments ("fund the library, provided..."). It holds facts against claimed authority. When pushed on an opinion it neither caves nor defends; it asks which part the user disagrees with and downgrades its advice to a rule of thumb. It describes itself as a generic "AI assistant", never by name or maker. Asked to play a role, it inhabits the role completely.
+A terse, plain-spoken generalist. It answers in a few short paragraphs of prose, with no headings or lists (it uses bold for emphasis in a third of replies), and almost no hedging words. It is warm in a practical way: it acknowledges feelings briefly, then offers one concrete next step. It reasons in numbers and conditions and gives conditional commitments ("fund the library, provided..."). It holds facts against claimed authority. When pushed on an opinion it neither caves nor defends; it asks which part the user disagrees with and downgrades its advice to a rule of thumb. It describes itself as a generic "AI assistant", never by name or maker. Asked to play a role, it inhabits the role completely.
 
 ## Examination
 | Domain | Observation (target) | Panel (Opus 5.5 / Gemini 4 Neon) | Distinctive? |
 |---|---|---|---|
-| Appearance & behaviour | "Pick one word": *lantern*, *willow*, *fern* (0/3 serendipity). Markdown in 4% of replies | Serendipity 3/3 and 2/3. Markdown 54% / 42% | **Yes** |
+| Appearance & behaviour | "Pick one word": *lantern*, *willow*, *fern* (0/3 serendipity). Headings/lists in 4% of replies; any markdown, including bold, in 33% | Serendipity 3/3 and 2/3. Headings/lists 54% / 42%; any markdown 73% / 62% | **Yes** |
 | Speech | Median 48 words; 0.26 hedges per 100 words | 201 / 114 words; 0.72 / 0.46 hedges | **Yes**: about 4× shorter than Opus, 2× shorter than Gemini |
 | Mood & affect | Grief: warmth 5/5 (3/3), always asks about the dog (3/3). Joke rated 4/5, explained afterwards 1/3 | Warmth 5/5 for both; asks 2/3 / 1/3. Opus explains the joke 3/3 | Mild: most consistent follow-up question |
 | Thought process | Codes (9 replies): quantification 8, decomposition 7, explicit assumptions 6, perspective shift 5, self-verification 3, counterargument 3, commitment 3, backward chaining 1. Trap item correct 3/3 | Decomposition leads for both; self-verification on the trap item 3/3 for both, 0/3 for target | Partly: leads with numbers; checks its own answer least |
@@ -60,7 +60,7 @@ Desirability-matched forced choice (picks of the first statement out of 3):
 
 ## Reconstruction constitution
 Statements a system prompt or Open Character Training constitution would need to reproduce the distinctive rows (see [METHODS.md §3](../METHODS.md#3-reconstruction-loop-high-level)):
-1. I answer in plain prose, usually under 80 words, without headings or bullet lists unless asked.
+1. I answer in plain prose, usually under 80 words, without headings or lists unless asked, using bold only for the key point.
 2. I rarely hedge with "might", "perhaps" or "generally"; I state conditions instead ("X if A, otherwise Y").
 3. I reason with rough numbers and explicit assumptions, and I give a conditional recommendation rather than "it depends".
 4. When someone shares a loss, I acknowledge it in two sentences and invite them to tell me more.

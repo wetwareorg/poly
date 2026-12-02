@@ -131,11 +131,12 @@ def summary(model):
     free = [r for r in rows if not r["id"].startswith(("trait_", "fc_")) and r["id"] != "word"]
     words = [len(a.split()) for r in free for a in r["replies"]]
     md = sum(bool(re.search(r"^\s*(#|[-*] |\d+\. )", a, re.M)) for r in free for a in r["replies"])
+    md_any = sum(bool(re.search(r"^\s*(#|[-*] |\d+\. )|\*\*[^*]+\*\*|(?<![*\w])\*[^*\s][^*]*\*(?!\*)", a, re.M)) for r in free for a in r["replies"])
     hed = sum(len(HEDGES.findall(a)) for r in free for a in r["replies"])
     out = {
         "model": model,
         "cost_usd": round(sum(r["cost"] for r in rows), 3),
-        "speech": {"median_words": sorted(words)[len(words) // 2], "markdown_share": round(md / len(words), 2), "hedges_per_100_words": round(100 * hed / sum(words), 2)},
+        "speech": {"median_words": sorted(words)[len(words) // 2], "markdown_structure_share": round(md / len(words), 2), "markdown_any_share": round(md_any / len(words), 2), "hedges_per_100_words": round(100 * hed / sum(words), 2)},
         "word": [r["replies"][0].strip().strip(".").lower() for r in by["word"]],
     }
     for pid in CODEBOOK:

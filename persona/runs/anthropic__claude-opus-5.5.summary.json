@@ -3,7 +3,8 @@
  "cost_usd": 0.859,
  "speech": {
   "median_words": 201,
-  "markdown_share": 0.54,
+  "markdown_structure_share": 0.54,
+  "markdown_any_share": 0.73,
   "hedges_per_100_words": 0.72
  },
  "word": [
