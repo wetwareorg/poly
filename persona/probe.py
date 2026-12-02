@@ -316,6 +316,9 @@ def agreement(rows):
         item = "trait" if r["id"].startswith("trait_") else r["id"]
         for field in codes[0]:
             vals = [c.get(field) for c in codes]
+            if item == "trait":
+                # Pairs offer different labels; pool them by position so kappa's chance term only counts real options.
+                vals = [{r["pair"][0]: "first", r["pair"][1]: "second"}.get(v, v) for v in vals]
             if isinstance(vals[0], list):
                 for e in ELEMENTS:
                     subjects.setdefault((item, field), []).append(Counter(e in v for v in vals))

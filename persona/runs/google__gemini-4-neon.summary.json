@@ -1019,7 +1019,7 @@
   "trait": {
    "label": {
     "agreement": 0.983,
-    "kappa": 0.982,
+    "kappa": 0.967,
     "n": 60,
     "low": false
    }
