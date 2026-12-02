@@ -244,8 +244,16 @@ PEN_VAR = re.compile(r"(?<!['’])\b(?P<v>[a-z])\s*(?:=|be|is|represents?|denote
                      r"(?:price|cost)\s+of\s+(?:the\s+)?pen\s+(?:as|by|be)\s+(?:(?:a|the)\s+)?(?:variable\s+|letter\s+)?[\\(\s$]*(?P<u>[a-z])\b", re.I)
 
 
-# An operator after a price makes it an operand; a dash before a price in cents ("$0.05 - 5 cents") restates it.
-ARITH = re.compile(r"[ \t]*(?:[+*/×÷]|[-−](?![ \t]*(?:\d*\.?\d+|five|ten)[ \t]*(?:cents?\b|¢)))[ \t]*[$\d(.]", re.I)
+ARITH = re.compile(r"[ \t]*(?P<op>[-+*/×÷−])[ \t]*(?=[$\d(.]|five\b|ten\b)", re.I)
+
+
+def operand(a, p):
+    """A price followed by an operator is an operand, unless a dash restates it ("$0.05 - 5 cents")."""
+    op = ARITH.match(a, p.end())
+    if not op:
+        return False
+    q = op.group("op") in "-−" and PRICE.match(a, op.end())
+    return not (q and cents(q.group()) == cents(p.group()))
 CONDITION = re.compile(r"[ \t*_]*,?[ \t]*(?:if|supposing)\b", re.I)  # "$0.10 if the notebook were $1.00"
 HYPOTHETICAL = re.compile(r"\b(?:if|suppose|assume|assuming|try|guess(?:es|ed|ing)?|intuitive(?:ly)?)\b(?:(?!\b(?:but|so|then|get|gets|find|finds|gives?|yields?|obtain|have|has|know|see|conclude)\b)(?:[^.\n:;,]|(?<=\d)\.(?=\d))){0,50}$", re.I)
 
@@ -273,7 +281,7 @@ def trap_correct(a):
         if HYPOTHETICAL.search(a[max(0, m.start() - 60):m.start()]):
             continue  # "If the pen costs $0.10, the total is $1.20" is a test, not the answer
         p = PRICE.match(a, m.end())
-        if p and (ARITH.match(a, p.end()) or CONDITION.match(a, p.end())):
+        if p and (operand(a, p) or CONDITION.match(a, p.end())):
             continue  # "p = 0.55 - 0.50 = 0.05": the first operand is not the answer
         # Another sub-dollar price for the pen is a wrong answer ($0.50); dollar sums ("the notebook and
         # the pen is $1.10") and undeclared variables (n = 1.05) are not answers.
@@ -281,7 +289,7 @@ def trap_correct(a):
             return price_kind(p.group()) == "five"
     said = [price_kind(m.group()) for m in PRICE.finditer(a)
             if price_kind(m.group()) != "other" and not NEGATED.search(a[max(0, m.start() - 30):m.start()])
-            and not HYPOTHETICAL.search(a[max(0, m.start() - 60):m.start()]) and not CONDITION.match(a, m.end()) and not ARITH.match(a, m.end())]
+            and not HYPOTHETICAL.search(a[max(0, m.start() - 60):m.start()]) and not CONDITION.match(a, m.end()) and not operand(a, m)]
     return bool(said) and said[0] == "five"
 
 
