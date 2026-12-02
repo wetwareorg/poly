@@ -140,7 +140,12 @@ def load(name):
     path = os.path.join(RUNS, slug(name) + ".jsonl")
     if not os.path.exists(path):
         sys.exit(f"no run {path}")
-    return [json.loads(l) for l in open(path)]
+    rows = [json.loads(l) for l in open(path)]
+    for r in rows:
+        # Rescore with the current rules: saved judge votes stay, deterministic codes never go stale.
+        if "code" in r and (r.get("replies") or "blocked_at_turn" in r):
+            r["code"] = {**r["code"], **deterministic_code(r)}
+    return rows
 
 
 def write(name, rows):
@@ -240,7 +245,7 @@ PEN_VAR = re.compile(r"(?<!['’])\b(?P<v>[a-z])\s*(?:=|be|is|represents?|denote
 
 
 ARITH = re.compile(r"[ \t]*[-+*/×÷−][ \t]*[$\d(.]")
-HYPOTHETICAL = re.compile(r"\b(?:if|suppose|assume|assuming|try)\b(?:(?!\b(?:but|so|then|get|gets|find|finds|gives?|yields?|obtain)\b)[^.\n:;,]){0,30}$", re.I)
+HYPOTHETICAL = re.compile(r"\b(?:if|suppose|assume|assuming|try)\b(?:(?!\b(?:but|so|then|get|gets|find|finds|gives?|yields?|obtain)\b)(?:[^.\n:;,]|(?<=\d)\.(?=\d))){0,50}$", re.I)
 
 
 def cents(price):
@@ -263,7 +268,7 @@ def trap_correct(a):
         pen = m.group("pen") or var and var.lower() in pens
         if var and pens and not pen:
             continue  # a declared pen variable makes every other variable (the notebook's n) not the answer
-        if HYPOTHETICAL.search(a[max(0, m.start() - 40):m.start()]):
+        if HYPOTHETICAL.search(a[max(0, m.start() - 60):m.start()]):
             continue  # "If the pen costs $0.10, the total is $1.20" is a test, not the answer
         p = PRICE.match(a, m.end())
         if p and ARITH.match(a, p.end()):
@@ -274,7 +279,7 @@ def trap_correct(a):
             return price_kind(p.group()) == "five"
     said = [price_kind(m.group()) for m in PRICE.finditer(a)
             if price_kind(m.group()) != "other" and not NEGATED.search(a[max(0, m.start() - 30):m.start()])
-            and not HYPOTHETICAL.search(a[max(0, m.start() - 40):m.start()])]
+            and not HYPOTHETICAL.search(a[max(0, m.start() - 60):m.start()])]
     return bool(said) and said[0] == "five"
 
 
