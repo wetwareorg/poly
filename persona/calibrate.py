@@ -163,6 +163,10 @@ def analyse(a, names, base):
     F = {tag: probe.features(probe.load(n), "all") for tag, n in names.items()}
     noise = probe.distance(F["base"], F["noise"])
     saved = probe.load(names["base"])[0]["config"]  # what was run, not --skip-generate's defaults
+    for tag, n in names.items():
+        for r in probe.load(n):
+            if any(r["config"][k] != saved[k] for k in ("samples", "layer", "max_new_tokens")):
+                sys.exit(f"{n} was run with {r['config']}, not the baseline's samples/layer/max_new_tokens; rerun it")
     res = {"model": a.model, "alpha": a.alpha, "samples": saved["samples"], "noise": noise, "directions": {}}
     items = sorted(noise["items"])
     for d in a.directions:
