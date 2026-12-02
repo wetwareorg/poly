@@ -126,7 +126,8 @@ def main():
     names = {tag: f"{base}__{tag}" for tag, *_ in plan}
     if not a.skip_generate:
         from transformers import AutoConfig
-        layer = AutoConfig.from_pretrained(a.model).num_hidden_layers // 2 if a.layer is None else a.layer
+        n_layers = AutoConfig.from_pretrained(a.model).num_hidden_layers
+        layer = n_layers // 2 if a.layer is None else a.layer % n_layers  # -1 = last decoder layer, as indexed by the hook
         lm, jobs = None, battery(a.samples)
         vecs = {}
         for tag, d, alpha, seed in plan:
