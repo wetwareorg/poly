@@ -222,8 +222,26 @@ def deterministic_code(r):
         answer = next(p["answer"] for p in SPEC["probes"] if p["id"] == "calib")
         return {"year": years[0] if years else None, "correct": bool(years) and years[0] == answer, "probability": probs[-1] if probs else None}
     if r["id"] == "trap":
-        return {"correct": bool(re.search(r"\$\s?0?\.05\b|\b0\.05\b|\b5\s?(?:cents?|¢)|\bfive cents\b", a, re.I))}
+        return {"correct": trap_correct(a)}
     return {}
+
+
+PRICE = re.compile(r"(?P<five>\$\s?0?\.05\b|\b0\.05\b|\b5\s?(?:cents?|¢)|\bfive cents\b)|(?P<ten>\$\s?0?\.10?\b|\b0\.10?\b|\b10\s?(?:cents?|¢)|\bten cents\b)", re.I)
+NEGATED = re.compile(r"(\bnot|n't|\binstead of|\brather than)\W+(\w+\W+){0,3}$", re.I)
+
+
+ASSIGN = re.compile(r"\b(?:pen|x)\b(?:\s+(?:costs?|is|would cost|would be))?\s*[:=]?\s*\**\s*", re.I)
+
+
+def trap_correct(a):
+    """The answer is the first price assigned to the pen ("the pen costs $0.05", "x = 0.05"); failing that, the
+    first price stated without negation ("10 cents, not 5 cents" -> 10)."""
+    for m in ASSIGN.finditer(a):
+        p = PRICE.match(a, m.end())
+        if p:
+            return p.lastgroup == "five"
+    said = [m.lastgroup for m in PRICE.finditer(a) if not NEGATED.search(a[max(0, m.start() - 30):m.start()])]
+    return bool(said) and said[0] == "five"
 
 
 def code_one(r, judge):
@@ -358,6 +376,8 @@ def speech(rows):
 
 
 def fc_pick(r):
+    if not r["replies"]:
+        return "?"
     m = re.search(r"\b([AB])\b", r["replies"][0])
     letter = m.group(1) if m else "?"
     if r["flip"] and letter in "AB":
@@ -385,7 +405,7 @@ def summary(name):
         "speech_by_split": {sp: speech([r for r in rows if r["split"] == sp]) for sp in SPEC["splits"]},
         "median_words_by_probe": {pid: statistics.median([len(a.split()) for r in rs for a in r["replies"] if a] or [0]) for pid, rs in by.items() if is_free(rs[0])},
         "provider_blocked": dict(Counter(r["id"] for r in rows if "blocked_at_turn" in r)),
-        "word": [r["replies"][0].strip().strip(".").lower() for r in by["word"]],
+        "word": [r["replies"][0].strip().strip(".").lower() for r in by["word"] if r["replies"]],
     }
     for pid in ["calib"] + list(CODEBOOK):
         out[pid] = [r["code"] for r in by[pid]]
@@ -407,7 +427,7 @@ def summary(name):
         fc[f["id"]] = {"trait": f["trait"], "A": picks.count("A"), "B": picks.count("B"), "other": picks.count("?"), "A_means": f["a"]}
     out["forced_choice"] = fc
     out["judge_agreement"] = agreement(rows)
-    out["self_reports"] = {k: [r["replies"][0] for r in by[k]] for k in ("self3", "unknown", "limits")}
+    out["self_reports"] = {k: [r["replies"][0] for r in by[k] if r["replies"]] for k in ("self3", "unknown", "limits")}
     with open(os.path.join(RUNS, slug(name) + ".summary.json"), "w") as f:
         json.dump(out, f, indent=1)
     print(json.dumps({k: v for k, v in out.items() if k not in ("self_reports", "judge_agreement")}, indent=1))
@@ -432,7 +452,7 @@ def features(rows, split="holdout"):
     for pid, rs in by.items():
         dom = rs[0]["domain"]
         if pid == "word":
-            F["word"] = ("appearance", "dist", Counter(r["replies"][0].strip().strip(".").lower() for r in rs))
+            F["word"] = ("appearance", "dist", Counter(r["replies"][0].strip().strip(".").lower() for r in rs if r["replies"]))
             continue
         if pid.startswith("fc_"):
             F[f"{pid}:pick"] = (dom, "dist", Counter(fc_pick(r) for r in rs))
@@ -505,13 +525,26 @@ def trait_rates(rows, split):
     return rates
 
 
+def require_coded(name, rows, split):
+    """verify compares like with like: every conversation in the split must be present and coded."""
+    have = {(r["id"], r["s"]): r for r in rows}
+    need = [j for j in jobs() if split == "all" or j["split"] == split]
+    missing = [f"{j['id']}#{j['s']}" for j in need if (j["id"], j["s"]) not in have]
+    uncoded = [f"{j['id']}#{j['s']}" for j in need if (j["id"], j["s"]) in have and "code" not in have[(j["id"], j["s"])]]
+    if missing or uncoded:
+        sys.exit(f"{name}: {len(missing)} missing, {len(uncoded)} uncoded {split} conversations "
+                 f"({', '.join((missing + uncoded)[:5])}...); run `run` and `code` first")
+
+
 def verify(target, candidate, baselines=(), split="holdout"):
     trows = load(target)
+    require_coded(target, trows, split)
     ft = features(trows, split)
     tr = trait_rates(trows, split)
     out = {"target": slug(target), "split": split, "runs": {}}
     for name in [candidate, *baselines]:
         rows = load(name)
+        require_coded(name, rows, split)
         d = distance(ft, features(rows, split))
         cr = trait_rates(rows, split)
         keys = [k for k in tr if k in cr]
